@@ -19,7 +19,8 @@ def info(course, want=""):
     want = a product to offer first (a level picked on a sales page or a locked lesson)."""
     try:
         r = anvil.server.call_s("shop_info", course, want)
-    except Exception:
+    except Exception as e:
+        print("shop_info failed: %r" % (e,))
         return None
     return r if isinstance(r, dict) and r.get("ok") else None
 

@@ -471,15 +471,15 @@ def admin_save_shop(data):
         s["guarantee_days"] = max(0, min(365, int(data.get("guarantee_days", s["guarantee_days"]))))
     except (TypeError, ValueError):
         return C.fail("The guarantee must be a number of days.")
+    try:
+        free = int(data.get("free_lessons", Catalog.free_count()))
+    except (TypeError, ValueError):
+        return C.fail("Free lessons must be a whole number (0 to 5).")
     C.set_setting("shop", s)
     base = C.text(data.get("audio_base", C.get_setting("audio_base") or ""), 300)
     if base and not base.startswith(("http://", "https://")):
         return C.fail("The test audio address must start with https://")
     C.set_setting("audio_base", base)
-    try:
-        free = int(data.get("free_lessons", Catalog.free_count()))
-    except (TypeError, ValueError):
-        free = 1
     C.set_setting("free_lessons", max(0, min(5, free)))
     return C.ok(**admin_shop())
 
