@@ -1,6 +1,294 @@
 <anvil-form layout="Spoken_Miles.Layouts.Shell">
   <anvil-block slot="content">
-    <div class="page-landing sb-landing">
+    <div class="page-landing sb-landing lpc-root">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Shrikhand&family=Courier+Prime:wght@400;700&family=Libre+Franklin:wght@400;600;800&display=swap");
+/* Landing restyle C: handbook style 28 Retro / Vintage, palette A "Mid-century print" (vintage road-trip cassette).
+   Handbook roles: BG #F1E1C6, Surface #FFF8EB, Text #2D2926, Primary #B94B3D, Accent #345C55.
+   Implementation decisions (not handbook values): --r-red-ink #9A3A2E for small red text (5.4:1 on BG),
+   --r-mustard #D9A441 for decoration and fills under dark text, --r-muted #5A4E44 (6.3:1 on BG).
+   The landing is pinned to this palette in light and dark mode. The rest of the app uses the same style through the tokens in app.css. */
+.lpc-root, body:has(.lpc-root) {
+  --r-bg: #F1E1C6; --r-surface: #FFF8EB; --r-ink: #2D2926; --r-red: #B94B3D; --r-teal: #345C55;
+  --r-red-ink: #9A3A2E; --r-mustard: #D9A441; --r-muted: #5A4E44; --r-paper2: #EAD5B0;
+  --r-display: "Alfa Slab One", "Rockwell", "Roboto Slab", Georgia, serif;
+  --r-script: "Shrikhand", "Cooper Black", Georgia, serif;
+  --r-mono: "Courier Prime", "Courier New", ui-monospace, monospace;
+  --r-body: "Libre Franklin", "Franklin Gothic Book", "Segoe UI", system-ui, sans-serif;
+  --r-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .18 0 0 0 0 .16 0 0 0 0 .15 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --c-bg: #F1E1C6; --c-surface: #FFF8EB; --c-surface-2: #EAD5B0; --c-ink: #2D2926; --c-muted: #5A4E44; --c-faint: #5A4E44;
+  --c-line: #2D2926; --c-brand: #B94B3D; --c-brand-ink: #FFF8EB; --c-brand-soft: #F3D3C4; --c-accent: #345C55; --c-accent-soft: #D6E0D8;
+  --c-signal: #B94B3D; --c-road: #2D2926; --c-good: #345C55; --radius: 2px; --radius-sm: 2px; --shadow: none; --shadow-lg: none;
+  --c-edge: #2D2926; --c-mustard: #D9A441; --c-accent-ink: #FFF8EB; --c-on-status: #FFF8EB; --c-bad: #9B2C22; --c-bad-soft: #F6D9D2;
+  --c-warn: #7A5410; --c-warn-soft: #F6E3B8; --c-good-soft: #DCEBDD; --grain: var(--r-grain);
+  color-scheme: light;
+}
+html:has(.lpc-root), body:has(.lpc-root) { background: var(--r-grain), #F1E1C6 !important; color: #2D2926; }
+
+/* header + footer: the app-wide Retro shell in theme/assets/app.css (folded in 2026-12-19) */
+
+/* ---- base type ---- */
+.lpc-root { font: 17px/1.6 var(--r-body); color: var(--r-ink); }
+.lpc-root h1, .lpc-root h2, .lpc-root h3 { font-family: var(--r-display); font-weight: 400; color: var(--r-ink); letter-spacing: .005em; line-height: 1.08; }
+.lpc-root h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); text-transform: uppercase; max-width: 20ch; margin-bottom: 18px; }
+.lpc-root h3 { font-size: 1.25rem; }
+.lpc-root a { color: var(--r-red-ink); }
+.lpc-root .ui-wrap { max-width: 1160px; padding-left: clamp(20px, 5vw, 56px); padding-right: clamp(20px, 5vw, 56px); }
+.lpc-root .lp-section { padding: 72px 0; border-top: 3px double var(--r-ink); }
+.lpc-root .sb-sec-lead, .lpc-root .sb-why-text p, .lpc-root .sb-inside-note { color: var(--r-muted); font-size: 1.08rem; }
+.lpc-kicker { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 14px !important; font: 400 1.3rem/1 var(--r-script); color: var(--r-red-ink); }
+.lpc-kicker::before { content: ""; width: 34px; height: 3px; background: var(--r-red); box-shadow: 0 6px 0 var(--r-mustard), 0 12px 0 var(--r-teal); transform: translateY(-6px); }
+.lpc-root .ic { color: currentColor; }
+.lpc-root .lpc-kicker + h2 { margin-top: 0; }
+
+/* buttons */
+.lpc-root .ui-btn { border-radius: 2px; border: 2px solid var(--r-ink); background: var(--r-surface); color: var(--r-ink);
+  font: 800 .9rem/1.1 var(--r-body); text-transform: uppercase; letter-spacing: .1em; box-shadow: 4px 4px 0 var(--r-ink); }
+.lpc-root .ui-btn.lg { min-height: 56px; padding: 16px 26px; }
+.lpc-root .ui-btn.primary { background: var(--r-red); color: var(--r-surface); border-color: var(--r-ink); }
+.lpc-root .ui-btn:hover { box-shadow: 2px 2px 0 var(--r-ink); transform: translate(2px, 2px); opacity: 1; }
+.lpc-root .ui-btn:focus-visible { outline: 3px solid var(--r-teal); outline-offset: 4px; }
+
+/* ---- hero: a poster with the windshield deck ---- */
+.lpc-root .lp-hero.sb-hero { position: relative; overflow: hidden; padding: 56px 0 72px;
+  background: repeating-conic-gradient(from -90deg at 92% 108%, rgba(217, 164, 65, .20) 0 5deg, transparent 5deg 11deg); }
+.lpc-root .sb-hero .ui-wrap { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+.lpc-eyebrow { display: inline-block; margin: 0 0 18px !important; padding: 7px 12px; background: var(--r-teal); color: var(--r-surface);
+  font: 700 .82rem/1.2 var(--r-mono); text-transform: uppercase; letter-spacing: .12em; border: 2px solid var(--r-ink); }
+.lpc-root .sb-hero h1 { font-family: var(--r-display); font-size: clamp(2.5rem, 5.6vw, 4.6rem); line-height: .98; text-transform: uppercase;
+  letter-spacing: .005em; max-width: 13ch; margin: 0 0 22px; color: var(--r-ink); text-shadow: 3px 3px 0 var(--r-mustard); }
+.lpc-root .sb-hero h1 [data-v] { color: var(--r-red); text-shadow: 3px 3px 0 var(--r-ink); }
+.lpc-root .sb-hero .lp-lead { font-size: 1.16rem; color: var(--r-ink); max-width: 34em; border-left: 4px solid var(--r-red); padding-left: 16px; }
+.lpc-root .sb-learn-switch { display: flex; gap: 0; margin: 0 0 22px; flex-wrap: wrap; }
+.lpc-root .sb-learn-switch a { border-radius: 0; border: 2px solid var(--r-ink); margin-right: -2px; background: var(--r-surface); color: var(--r-ink);
+  font: 700 .82rem/1 var(--r-mono); text-transform: uppercase; letter-spacing: .1em; padding: 10px 16px; min-height: 44px; }
+.lpc-root .sb-learn-switch a.on { background: var(--r-ink); color: var(--r-bg); border-color: var(--r-ink); }
+.lpc-root .sb-learn-switch a:hover { background: var(--r-paper2); }
+.lpc-root .sb-learn-switch a.on:hover { background: var(--r-ink); }
+.lpc-root .sb-proof { display: grid; grid-template-columns: repeat(3, minmax(0, max-content)); gap: 14px; margin: 30px 0 0; color: var(--r-ink); }
+.lpc-root .sb-proof li { display: grid; gap: 6px; font: 700 .76rem/1.2 var(--r-mono); text-transform: uppercase; letter-spacing: .12em; }
+.lpc-root .sb-proof b { display: inline-block; font: 700 1.5rem/1 var(--r-mono); color: var(--r-bg); background: var(--r-ink); padding: 8px 10px;
+  letter-spacing: .14em; border: 2px solid var(--r-ink); outline: 2px solid var(--r-bg); outline-offset: -5px; }
+.lpc-root .sb-other-lang a { color: var(--r-teal); font-family: var(--r-body); }
+
+/* the windshield = a dashboard deck under a printed road scene */
+.lpc-root .sb-windshield { position: relative; background: var(--r-ink); color: var(--r-bg); border-radius: 2px; padding: 0 0 18px;
+  border: 2px solid var(--r-ink); box-shadow: 10px 10px 0 var(--r-red), 10px 10px 0 2px var(--r-ink); transform: rotate(1deg); }
+.lpc-scene { display: block; width: 100%; height: auto; border-bottom: 2px solid var(--r-ink); }
+.lpc-root .sb-ws-head { margin: 16px 18px 6px; padding: 10px 14px 10px 58px; position: relative; background: var(--r-surface); color: var(--r-ink);
+  font: 700 .82rem/1.3 var(--r-mono); text-transform: uppercase; letter-spacing: .08em;
+  background-image: linear-gradient(to bottom, transparent 0 calc(100% - 9px), var(--r-red) calc(100% - 9px) calc(100% - 6px), var(--r-mustard) calc(100% - 6px) calc(100% - 3px), var(--r-teal) calc(100% - 3px)); }
+.lpc-root .sb-ws-dot { position: absolute; left: 14px; top: 50%; width: 30px; height: 30px; margin-top: -17px; border-radius: 50%;
+  background: radial-gradient(circle, var(--r-surface) 0 4px, var(--r-ink) 4px 7px, var(--r-paper2) 7px 100%); border: 2px solid var(--r-ink); }
+.lpc-root .sb-windshield .rd-host { padding: 0 18px; }
+.lpc-root .sb-ws-note { color: #E7D6B9; font: 400 .9rem/1.4 var(--r-mono); margin: 12px 18px 0; }
+.lpc-root .rd { color: var(--r-bg); }
+.lpc-root .rd-cue { color: var(--r-mustard); font: 700 .86rem/1.3 var(--r-mono); text-transform: uppercase; letter-spacing: .08em; }
+.lpc-root .rd-line { font-family: var(--r-display); font-weight: 400; letter-spacing: .01em; }
+.lpc-root .rd-t-p, .lpc-root .rd-t-say { color: var(--r-surface); }
+.lpc-root .rd-t-a, .lpc-root .rd-t-rep { color: #F0B08F; }
+.lpc-root .rd-road { border-radius: 2px; background: #1E1B19; border: 2px solid #4A433D; }
+.lpc-root .rd-road::before { background: repeating-linear-gradient(90deg, var(--r-mustard) 0 18px, transparent 18px 34px) !important; height: 3px; }
+.lpc-root .rd-b { border-radius: 2px; }
+.lpc-root .rd-p { background: #6E9C93; color: #14201D; }
+.lpc-root .rd-a { background: #E07A63; color: #1E0F0B; }
+.lpc-root .rd-say { border-color: #E07A63; color: #F4C2B2; }
+.lpc-root .rd-head { background: var(--r-mustard); }
+.lpc-root .rd-ring { stroke: var(--r-mustard); }
+.lpc-root .rd-play { border-radius: 2px; background: var(--r-red); color: var(--r-surface); border: 2px solid var(--r-bg);
+  font: 800 .9rem/1 var(--r-body); text-transform: uppercase; letter-spacing: .1em; }
+.lpc-root .rd-play:hover { background: #C95A4B; }
+.lpc-root .rd-time { color: #E7D6B9; font-family: var(--r-mono); }
+.lpc-root .rd-static .rd-road::after { border-radius: 2px; border-color: #E07A63; }
+
+/* ---- video: side B ---- */
+.lpc-root .ytf .ytf-in { max-width: none; }
+.lpc-root .ytf .ytf-copy h2 { margin: 0 0 12px; }
+.lpc-root .ytf .ytf-copy p:not(.lpc-kicker) { color: var(--r-muted); font-family: var(--r-body); }
+.lpc-root .ytf .ytf-copy .lpc-kicker { font: 400 1.3rem/1 var(--r-script); color: var(--r-red-ink); max-width: none; }
+.lpc-root .ytf .ytf-link { color: var(--r-red-ink); font: 700 .86rem/1.2 var(--r-mono); text-transform: uppercase; letter-spacing: .08em; }
+.lpc-root .ytf .ytf-frame { border-radius: 2px; border: 2px solid var(--r-ink); box-shadow: -10px 10px 0 var(--r-teal), -10px 10px 0 2px var(--r-ink); }
+.lpc-root .ytf .ytf-cover img { filter: sepia(.25) saturate(.9); }
+.lpc-root .ytf .ytf-len { border-radius: 0; background: var(--r-ink); font-family: var(--r-mono); }
+.lpc-root .ytf .ytf-note { font-family: var(--r-mono); color: var(--r-muted); }
+
+/* ---- the miles: a route map strip ---- */
+.lpc-root .sb-band { background: var(--r-grain), var(--r-teal); color: var(--r-surface); padding: 84px 0; margin: 0;
+  border-top: 2px solid var(--r-ink); border-bottom: 2px solid var(--r-ink); box-shadow: inset 0 8px 0 var(--r-mustard), inset 0 -8px 0 var(--r-mustard); }
+.lpc-root .sb-band .lpc-kicker { color: var(--r-mustard); }
+.lpc-root .sb-band h2 { color: var(--r-surface); max-width: 22ch; }
+.lpc-root .sb-band-lead { color: #E3ECE6; }
+.lpc-root .sb-band em { color: var(--r-mustard); }
+.lpc-root .sb-day { margin: 48px 0 40px; padding: 26px 22px 22px; background: var(--r-grain), var(--r-surface); border: 2px solid var(--r-ink);
+  box-shadow: 8px 8px 0 var(--r-ink); gap: 0 24px; }
+.lpc-root .sb-day::before { left: 30px; right: 30px; top: 34px; height: 4px; background: repeating-linear-gradient(90deg, var(--r-red) 0 14px, transparent 14px 24px); }
+.lpc-root .sb-day li { padding-top: 34px; }
+.lpc-root .sb-day li::before { width: 22px; height: 22px; top: -2px; background: var(--r-red); border: 3px solid var(--r-surface); outline: 2px solid var(--r-ink); }
+.lpc-root .sb-day time { color: var(--r-red-ink); font: 700 1.5rem/1 var(--r-mono); }
+.lpc-root .sb-day b { color: var(--r-ink); font: 400 1.15rem/1.2 var(--r-display); text-transform: uppercase; }
+.lpc-root .sb-day span { color: var(--r-muted); }
+.lpc-root .sb-math { color: var(--r-surface); font-size: 1.12rem; }
+.lpc-root .sb-math b { color: var(--r-ink); background: var(--r-mustard); padding: 1px 6px; }
+
+/* ---- the method: a cassette J-card ---- */
+.lpc-root .sb-why-text strong { color: var(--r-ink); }
+.lpc-root .sb-question { font: 400 1.25rem/1.35 var(--r-display) !important; color: var(--r-teal) !important; }
+.lpc-root .sb-item { background: var(--r-surface); border: 2px solid var(--r-ink); border-radius: 2px; padding: 0; gap: 0; box-shadow: 8px 8px 0 var(--r-teal), 8px 8px 0 2px var(--r-ink); }
+.lpc-root .sb-item li { background: transparent; border-radius: 0; border-top: 1px dashed var(--r-ink); padding: 16px 18px 16px 58px; }
+.lpc-root .sb-item li:first-child { border-top: 0; }
+.lpc-root .sb-item li::before { left: 16px; top: 16px; width: 28px; height: 28px; border-radius: 0; border: 2px solid var(--r-ink);
+  display: grid; place-items: center; font: 700 .75rem/24px var(--r-mono); text-align: center; color: var(--r-surface); }
+.lpc-root .sb-item-p::before { content: "01"; background: var(--r-teal); }
+.lpc-root .sb-item-say { outline: 0; background: var(--r-paper2) !important; }
+.lpc-root .sb-item-say::before { content: "02"; background: var(--r-mustard); color: var(--r-ink) !important; border: 2px solid var(--r-ink) !important; }
+.lpc-root .sb-item-a::before { content: "03"; background: var(--r-red); }
+.lpc-root .sb-item-m::before { content: "04"; background: var(--r-ink); }
+.lpc-root .sb-item small { font: 700 .74rem/1.3 var(--r-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--r-muted); }
+.lpc-root .sb-item span { font-family: var(--r-display); font-weight: 400; font-size: 1.15rem; }
+.lpc-root .sb-item-a span { color: var(--r-red-ink); }
+
+/* ---- compare: a printed catalogue table ---- */
+.lpc-root .sb-compare { border: 2px solid var(--r-ink); border-radius: 2px; background: var(--r-surface); max-width: 900px; box-shadow: 8px 8px 0 var(--r-ink); }
+.lpc-root .sb-cmp-row > span { border-top: 1px solid var(--r-ink); padding: 15px 18px; }
+.lpc-root .sb-cmp-row > span:first-child { color: var(--r-muted); font: 700 .8rem/1.4 var(--r-mono); text-transform: uppercase; letter-spacing: .08em; }
+.lpc-root .sb-cmp-row > span:last-child { background: #F6E4D9; border-left: 2px solid var(--r-ink); }
+.lpc-root .sb-cmp-head > span { background: var(--r-ink) !important; color: var(--r-bg) !important; font: 400 1.05rem/1.2 var(--r-display); text-transform: uppercase; border-top: 0; }
+.lpc-root .sb-cmp-head > span:last-child { background: var(--r-red) !important; color: var(--r-surface) !important; }
+
+/* ---- tape counter timeline ---- */
+.lpc-root .sb-tl { padding: 22px 22px 100px; background: var(--r-ink); border: 2px solid var(--r-ink); box-shadow: 8px 8px 0 var(--r-mustard), 8px 8px 0 2px var(--r-ink); }
+.lpc-root .sb-tl-bar { height: 26px; border-radius: 0; gap: 3px; background: repeating-linear-gradient(90deg, #4A433D 0 1px, transparent 1px 8px); padding: 0; }
+.lpc-root .sb-tl-bar .t-intro, .lpc-root .sb-tl-bar .t-outro { background: var(--r-mustard); }
+.lpc-root .sb-tl-bar .t-part { background: var(--r-teal); }
+.lpc-root .sb-tl-bar .t-pep { background: var(--r-red); }
+.lpc-root .sb-tl-marks { position: absolute; left: 22px; right: 22px; top: 22px; }
+.lpc-root .sb-tl-marks span { top: 40px; color: #E7D6B9; font-size: .88rem; }
+.lpc-root .sb-tl-marks b { color: var(--r-mustard); font: 700 1.1rem/1.2 var(--r-mono); letter-spacing: .06em; }
+
+/* ---- beliefs: liner notes ---- */
+.lpc-root .sb-belief { border-top: 2px solid var(--r-ink); padding: 30px 0; }
+.lpc-root .sb-belief:last-child { border-bottom: 2px solid var(--r-ink); }
+.lpc-root .sb-belief blockquote { font: 400 1.7rem/1.15 var(--r-script); color: var(--r-red-ink); }
+.lpc-root .sb-belief p { color: var(--r-ink); }
+
+/* ---- lessons: side A track list ---- */
+.lpc-root .sb-lessons { background: var(--r-grain), var(--r-surface); border: 2px solid var(--r-ink); padding: 22px 26px; column-gap: 40px; column-rule: 1px dashed var(--r-ink); }
+.lpc-root .sb-lessons li { border-bottom: 1px dotted var(--r-ink); grid-template-columns: 44px minmax(0, 1fr); }
+.lpc-root .sb-lessons li::before { content: "A" counter(n, decimal-leading-zero); font: 700 .85rem/1.7 var(--r-mono); color: var(--r-red-ink); }
+.lpc-root .sb-lessons b { font-weight: 800; }
+.lpc-root .sb-lessons span { color: var(--r-muted); }
+.lpc-root .sb-levelbar { gap: 0; border: 2px solid var(--r-ink); }
+.lpc-root .sb-levelbar li { border-radius: 0; border: 0; border-left: 2px solid var(--r-ink); padding: 16px 14px; background: var(--r-red); color: var(--r-surface); }
+.lpc-root .sb-levelbar li:first-child { border-left: 0; }
+.lpc-root .sb-levelbar li:nth-child(2) { background: var(--r-mustard); color: var(--r-ink); }
+.lpc-root .sb-levelbar li:nth-child(3) { background: var(--r-teal); }
+.lpc-root .sb-levelbar li:nth-child(4) { background: var(--r-ink); }
+.lpc-root .sb-levelbar li:nth-child(5) { background: var(--r-surface); color: var(--r-ink); }
+.lpc-root .sb-levelbar b { border-radius: 50%; background: transparent; border: 2px solid currentColor; color: inherit; font: 700 .95rem/1 var(--r-mono); }
+.lpc-root .sb-levelbar span { font: 400 .95rem/1.15 var(--r-display); text-transform: uppercase; }
+
+/* ---- two postcards ---- */
+.lpc-root .sb-pair > div { position: relative; border-radius: 2px; border: 2px solid var(--r-ink); background: var(--r-grain), var(--r-surface); padding: 28px 110px 28px 28px;
+  background-image: var(--r-grain), linear-gradient(90deg, transparent calc(100% - 92px), var(--r-ink) calc(100% - 92px) calc(100% - 91px), transparent calc(100% - 91px)); }
+.lpc-root .sb-pair > div::after { content: ""; position: absolute; top: 18px; right: 18px; width: 54px; height: 64px; border: 2px dashed var(--r-ink);
+  background: radial-gradient(circle at 50% 60%, var(--r-mustard) 0 12px, transparent 13px), linear-gradient(var(--r-teal) 0 0) bottom / 100% 40% no-repeat, var(--r-bg); }
+.lpc-root .sb-pair > div:nth-child(2)::after { background: radial-gradient(circle at 50% 60%, var(--r-mustard) 0 12px, transparent 13px), linear-gradient(var(--r-red) 0 0) bottom / 100% 40% no-repeat, var(--r-bg); }
+.lpc-root .sb-pair small { font: 700 .76rem/1.2 var(--r-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--r-muted); }
+.lpc-root .sb-pair b { font: 400 1.9rem/1.1 var(--r-script); color: var(--r-ink); }
+.lpc-root .sb-pair > div:first-child b { color: var(--r-red-ink); }
+
+/* ---- offline: a road-sign list ---- */
+.lpc-root .sb-offline-list { border: 2px solid var(--r-ink); background: var(--r-surface); padding: 6px 0; }
+.lpc-root .sb-offline-list li { padding: 12px 18px; border-top: 1px dashed var(--r-ink); grid-template-columns: 28px minmax(0, 1fr); }
+.lpc-root .sb-offline-list li:first-child { border-top: 0; }
+.lpc-root .sb-offline-list .ic { color: var(--r-teal); }
+
+/* ---- the offer: three ticket stubs ---- */
+.lpc-root .sb-offer { background: repeating-linear-gradient(-45deg, rgba(45, 41, 38, .045) 0 2px, transparent 2px 9px); }
+.lpc-root .sb-offer h2 { max-width: none; }
+.lpc-root .sb-offer .lpc-kicker { display: flex; justify-content: center; }
+.lpc-root .sb-plans { max-width: 1040px; gap: 26px; }
+.lpc-root .sb-plan.ui-card { position: relative; border-radius: 2px; border: 2px solid var(--r-ink); background: var(--r-grain), var(--r-surface); box-shadow: 6px 6px 0 var(--r-ink); padding: 28px 26px; }
+.lpc-root .sb-plan.ui-card::before, .lpc-root .sb-plan.ui-card::after { content: ""; position: absolute; top: 118px; width: 24px; height: 24px; border-radius: 50%;
+  background: #EEDDC1; border: 2px solid var(--r-ink); }
+.lpc-root .sb-plan.ui-card::before { left: -14px; clip-path: inset(0 0 0 50%); }
+.lpc-root .sb-plan.ui-card::after { right: -14px; clip-path: inset(0 50% 0 0); }
+.lpc-root .sb-plan h3 { font: 400 1.2rem/1.2 var(--r-display); text-transform: uppercase; min-height: 2.4em; }
+.lpc-root .sb-price { border-top: 2px dashed var(--r-ink); border-bottom: 2px dashed var(--r-ink); padding: 14px 0; margin-top: 8px; }
+.lpc-root .anvil-role-sb-price-num { font: 400 3rem/1 var(--r-display); color: var(--r-red-ink); }
+.lpc-root .sb-price > span { font: 700 .76rem/1.3 var(--r-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--r-muted); }
+.lpc-root .sb-ticks .ic { color: var(--r-teal); }
+.lpc-root .sb-plan .anvil-role-btn > button { border-radius: 2px; border: 2px solid var(--r-ink); background: var(--r-surface); color: var(--r-ink);
+  font: 800 .88rem/1.1 var(--r-body); text-transform: uppercase; letter-spacing: .1em; box-shadow: 4px 4px 0 var(--r-ink); white-space: normal; }
+.lpc-root .sb-plan .anvil-role-btn-primary > button { background: var(--r-red); color: var(--r-surface); }
+.lpc-root .sb-plan.sb-plan-best { background: var(--r-grain), var(--r-teal); color: var(--r-surface); transform: translateY(-10px); box-shadow: 8px 8px 0 var(--r-ink); }
+.lpc-root .sb-plan-best h3, .lpc-root .sb-plan-best .anvil-role-sb-price-num { color: var(--r-surface); }
+.lpc-root .sb-plan-best .sb-price { border-color: var(--r-surface); }
+.lpc-root .sb-plan-best .sb-price > span { color: #E3ECE6; }
+.lpc-root .sb-plan-best .sb-ticks .ic { color: var(--r-mustard); }
+.lpc-root .sb-plan-best .anvil-role-btn-primary > button { background: var(--r-mustard); color: var(--r-ink); }
+.lpc-root .sb-gift-line { font-family: var(--r-body); color: var(--r-ink); }
+.lpc-root .sb-gift-line .ic, .lpc-root .sb-gift-line a { color: var(--r-red-ink); }
+.lpc-root .sb-guarantee { border-radius: 2px; border: 2px solid var(--r-ink); background: var(--r-surface); padding: 26px 28px; gap: 28px; }
+.lpc-root .sb-guarantee h3 { font: 400 1.7rem/1.1 var(--r-script); color: var(--r-red-ink); }
+.lpc-root .sb-guarantee p { color: var(--r-ink); }
+.lpc-root .sb-seal { width: 104px; height: 104px; background: var(--r-mustard); color: var(--r-ink); border: 2px solid var(--r-ink);
+  outline: 2px dashed var(--r-ink); outline-offset: -10px; transform: rotate(-9deg); }
+.lpc-root .anvil-role-sb-seal-num { font: 400 2.2rem/1 var(--r-display); color: var(--r-ink); }
+.lpc-root .sb-seal > span { font: 700 .74rem/1 var(--r-mono); text-transform: uppercase; letter-spacing: .14em; }
+
+/* ---- FAQ: glovebox manual ---- */
+.lpc-root #faq h2 { max-width: none; }
+.lpc-root .lp-faq { max-width: 860px; gap: 0; border-top: 3px double var(--r-ink); border-bottom: 3px double var(--r-ink); }
+.lpc-root .lp-faq details { border-radius: 0; border: 0; border-top: 1px solid var(--r-ink); background: transparent; padding: 2px 4px; }
+.lpc-root .lp-faq details:first-child { border-top: 0; }
+.lpc-root .lp-faq summary { font: 800 1.04rem/1.4 var(--r-body); padding: 18px 0; align-items: center; }
+.lpc-root .lp-faq summary::after { content: "+"; flex: none; width: 30px; height: 30px; display: grid; place-items: center; border: 2px solid var(--r-ink);
+  background: var(--r-surface); color: var(--r-ink); font: 700 1.1rem/1 var(--r-mono); }
+.lpc-root .lp-faq details[open] summary::after { content: "x"; background: var(--r-red); color: var(--r-surface); }
+.lpc-root .lp-faq details p { color: var(--r-ink); max-width: 68ch; }
+
+/* ---- final band: sunburst poster ---- */
+.lpc-root .lp-band.sb-final { border-radius: 2px; border: 2px solid var(--r-ink); color: var(--r-surface); padding: 56px clamp(24px, 5vw, 56px); box-shadow: 10px 10px 0 var(--r-ink);
+  background: repeating-conic-gradient(from -90deg at 50% 130%, rgba(255, 248, 235, .13) 0 6deg, transparent 6deg 12deg), var(--r-red); }
+.lpc-root .sb-final h2 { color: var(--r-surface); max-width: 18ch; text-shadow: 3px 3px 0 var(--r-ink); }
+.lpc-root .sb-final p { color: #FBE9DF; font-size: 1.1rem; }
+.lpc-root .sb-final-btn { background: var(--r-surface) !important; border-color: var(--r-ink) !important; color: var(--r-ink) !important; }
+.lpc-root .sb-credit { color: var(--r-muted); font: 400 .82rem/1.5 var(--r-mono); }
+.lpc-maker { text-align: center; margin: 30px auto 0; font: 700 .8rem/1.5 var(--r-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--r-ink); }
+
+/* ---- narrow screens ---- */
+@media (max-width: 900px) {
+  .lpc-root .sb-hero .ui-wrap { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .lpc-root .sb-windshield { transform: none; margin-right: 10px; }
+  .lpc-root .sb-day { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; }
+  .lpc-root .sb-day::before { display: none; }
+  .lpc-root .sb-plan.sb-plan-best { transform: none; }
+}
+@media (max-width: 600px) {
+  .lpc-root .lp-section { padding: 52px 0; }
+  .lpc-root .lp-hero.sb-hero { padding: 34px 0 56px; }
+  .lpc-root .sb-hero h1 { font-size: clamp(2.1rem, 10vw, 3rem); }
+  .lpc-root .sb-proof { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .lpc-root .sb-proof b { font-size: 1.15rem; padding: 7px 6px; letter-spacing: .06em; text-align: center; }
+  .lpc-root .sb-proof li { font-size: .68rem; letter-spacing: .06em; }
+  .lpc-root .sb-day { grid-template-columns: minmax(0, 1fr); padding: 20px 18px; box-shadow: 5px 5px 0 var(--r-ink); }
+  .lpc-root .sb-levelbar { grid-template-columns: minmax(0, 1fr); }
+  .lpc-root .sb-levelbar li { border-left: 0; border-top: 2px solid var(--r-ink); }
+  .lpc-root .sb-levelbar li:first-child { border-top: 0; }
+  .lpc-root .sb-lessons { padding: 14px 16px; }
+  .lpc-root .sb-pair { grid-template-columns: minmax(0, 1fr); }
+  .lpc-root .sb-pair > div { padding-right: 90px; }
+  .lpc-root .sb-guarantee { flex-direction: column; align-items: flex-start; }
+  .lpc-root .sb-tl { padding: 18px 14px 150px; }
+  .lpc-root .sb-tl-marks { left: 14px; right: 14px; top: 18px; }
+  .lpc-root .sb-tl-marks span { max-width: 12ch; font-size: .78rem; }
+  .lpc-root .sb-compare, .lpc-root .sb-item, .lpc-root .lp-band.sb-final { box-shadow: 5px 5px 0 var(--r-ink); }
+  .lpc-root .sb-windshield { box-shadow: 6px 6px 0 var(--r-red), 6px 6px 0 2px var(--r-ink); margin-right: 6px; }
+  body:has(.lpc-root) .ui-brand { font-size: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) { .lpc-root .ui-btn:hover { transform: none; } }
+</style>
       <!-- #learn/<spanish|french|italian>: the sales page for English speakers, one template for all three languages.
            Words that change per language are <span data-v="key"> filled by __init__.py (VALUES). Ads link here.
            Keep .lp-hero and the sign-up link inside it (tests and hero shots look for them).
@@ -13,6 +301,7 @@
               <a href="#learn/french" anvil:name="sw_fr">French</a>
               <a href="#learn/italian" anvil:name="sw_it">Italian</a>
             </nav>
+            <p class="lpc-eyebrow">Audio lessons for the car · 45 minutes each</p>
             <h1>Speak <span data-v="lang">Spanish</span> on the drive you're already taking.</h1>
             <p class="lp-lead">45-minute audio lessons made for the car. You hear it in English, you say it in <span data-v="lang">Spanish</span>, out loud. No screen, no tapping, no homework.</p>
             <div class="lp-cta" anvil:name="guest_cta">
@@ -31,6 +320,18 @@
             <p class="sb-other-lang"><a href="#es" lang="es">¿Hablas español? Aprende inglés <i class="ic ic-arrow"></i></a></p>
           </div>
           <div class="sb-windshield">
+            <svg class="lpc-scene" viewBox="0 0 600 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+              <rect width="600" height="230" fill="#F1E1C6"/>
+              <g fill="none" stroke="#D9A441" stroke-width="3" opacity=".55"><path d="M0 40h600M0 58h600M0 76h600"/></g>
+              <circle cx="430" cy="92" r="52" fill="#D9A441" stroke="#2D2926" stroke-width="2"/>
+              <path d="M0 160 70 104 118 132 190 70 262 140 320 112 380 150 450 96 520 128 600 88V230H0Z" fill="#345C55" stroke="#2D2926" stroke-width="2"/>
+              <path d="M0 184 96 150 170 172 250 142 330 170 420 138 510 166 600 146V230H0Z" fill="#B94B3D" stroke="#2D2926" stroke-width="2"/>
+              <path d="M300 150 L186 230 H414 Z" fill="#2D2926"/>
+              <path d="M300 156 V164 M300 174 V186 M300 198 V214" stroke="#D9A441" stroke-width="5"/>
+              <g fill="none" stroke="#2D2926" stroke-width="6" stroke-linecap="round"><path d="M92 160V118M92 140h-10v-12M92 134h10v-14"/><path d="M522 150V112M522 132h-9v-10M522 126h9v-12"/></g>
+              <g fill="#FFF8EB" stroke="#2D2926" stroke-width="2"><rect x="24" y="16" width="176" height="36"/></g>
+              <text x="112" y="40" text-anchor="middle" font-family="Courier Prime, Courier New, monospace" font-size="15" font-weight="700" fill="#2D2926" letter-spacing="2">SIDE A · 45:00</text>
+            </svg>
             <div class="sb-ws-head"><span class="sb-ws-dot"></span><span><span data-v="lang">Spanish</span> · Lesson 1 · Hello and first words</span></div>
             <anvil-component type="Spoken_Miles.Components.RoadDemo" name="road" prop:course="en-es" prop:lang="en"></anvil-component>
             <p class="sb-ws-note">Press play, then answer out loud in the pause. Yes, really. Out loud.</p>
@@ -42,6 +343,7 @@
         <div class="ui-wrap">
           <div class="ytf-in">
             <div class="ytf-copy">
+              <p class="lpc-kicker">Side B</p>
               <h2>See Spoken Miles in about a minute</h2>
               <p>A short tour of what Spoken Miles does and how it works.</p>
               <a class="ytf-link" href="https://www.youtube.com/watch?v=xlkFBbenusw" target="_blank" rel="noopener"><svg viewBox="0 0 28 20" width="20" height="14" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0033"/><path d="M11.2 5.8v8.4l7.3-4.2z" fill="#fff"/></svg>Watch on YouTube &#8599;</a>
@@ -59,9 +361,10 @@
           </div>
         </div>
       </section>
-    
+
       <section id="miles" class="sb-band">
         <div class="ui-wrap">
+          <p class="lpc-kicker">The route</p>
           <h2>You don't need more time. You need the miles you already drive.</h2>
           <p class="sb-band-lead">Every app and every class asks you to <em>find</em> time: sit down, open a screen, focus. That's why most people quit by week three. Spoken Miles asks for nothing new. It fills the time your hands are on the wheel and your head is free.</p>
           <ol class="sb-day">
@@ -73,10 +376,11 @@
           <p class="sb-math">45 minutes a workday = <b>3¾ hours of speaking practice a week</b>. Level 1 done in six weeks, without "finding time" once.</p>
         </div>
       </section>
-    
+
       <section id="how" class="lp-section">
         <div class="ui-wrap sb-why">
           <div class="sb-why-text">
+            <p class="lpc-kicker">Track notes</p>
             <h2>Apps make you tap. Spoken Miles makes you talk.</h2>
             <p>You can recognise a thousand words on a screen and still freeze when a real person asks you something. Recognising isn't speaking. <strong>The only way to learn to speak is to speak</strong>: pulling the phrase out of your own memory, in the pause, before you hear the answer.</p>
             <p>That moment of effort is what locks it in. In the 1960s, the linguist Dr. Paul Pimsleur showed that a phrase recalled at growing intervals (seconds, then minutes, then days) moves into long-term memory. Spoken Miles times every phrase that way. You don't schedule anything. The lessons do it for you.</p>
@@ -90,10 +394,11 @@
           </ol>
         </div>
       </section>
-    
+
       <section class="lp-section sb-vs">
         <div class="ui-wrap">
-          <h2>Great at the app. Stuck in the conversation?</h2>
+          <p class="lpc-kicker">Side by side</p>
+          <h2>Great at the app, still stuck in the conversation.</h2>
           <p class="sb-sec-lead">A 300-day streak and you still freeze when someone talks to you? It isn't you. Most apps train you to <em>recognise</em> words on a screen. Conversation needs <em>recall</em>: the phrase out of your own head and out of your mouth. That's the only thing Spoken Miles trains.</p>
           <div role="table" aria-label="Tap-and-streak apps compared with Spoken Miles" class="sb-compare">
             <div role="row" class="sb-cmp-row sb-cmp-head"><span role="columnheader"></span><span role="columnheader">Tap-and-streak apps</span><span role="columnheader">Spoken Miles</span></div>
@@ -105,9 +410,10 @@
           </div>
         </div>
       </section>
-    
+
       <section class="lp-section sb-inside">
         <div class="ui-wrap">
+          <p class="lpc-kicker">Tape counter</p>
           <h2>Exactly 45 minutes. Exactly one rhythm.</h2>
           <div role="img" aria-label="Lesson timeline: intro at the start, a pep talk at 15 and 30 minutes, the wrap-up at 44 minutes" class="sb-tl">
             <div class="sb-tl-bar"><i class="t-intro"></i><i class="t-part"></i><i class="t-pep"></i><i class="t-part"></i><i class="t-pep"></i><i class="t-part"></i><i class="t-outro"></i></div>
@@ -121,18 +427,20 @@
           <p class="sb-inside-note">Each lesson opens with a real-life situation, a feeling to express and a culture moment, so you learn how people <em>live</em>, not just what they say. Short trip? Pick 15 or 30 minutes and the lesson stops at a natural break, then picks up there next time.</p>
         </div>
       </section>
-    
+
       <section class="lp-section sb-beliefs">
         <div class="ui-wrap">
+          <p class="lpc-kicker">Liner notes</p>
           <h2>If you've tried before, read this.</h2>
           <div class="sb-belief"><blockquote>“Apps never worked for me.”</blockquote><p>They weren't built to make you speak. Streaks and quizzes teach recognition. Spoken Miles is all production: every phrase comes out of <em>your</em> mouth, hundreds of times a lesson.</p></div>
           <div class="sb-belief"><blockquote>“I'm just not a language person.”</blockquote><p>You learned English by hearing it and saying it back, long before you could read. Spoken Miles uses that same route. No grammar tables, no spelling tests. If you can talk, you can do this.</p></div>
           <div class="sb-belief"><blockquote>“I don't have time.”</blockquote><p>You don't need any new time. If you drive, you already have the 45 minutes. Spoken Miles just gives those miles a second job.</p></div>
         </div>
       </section>
-    
+
       <section id="lessons" class="lp-section sb-levels-sec">
         <div class="ui-wrap">
+          <p class="lpc-kicker">Side A track list</p>
           <h2>30 real situations in Level 1. 3,000 phrases in all.</h2>
           <p class="sb-sec-lead">Every lesson is a moment from real life with the feeling that comes with it: nerves when you meet someone, relief when you find your way, pride when the waiter understands you the first time.</p>
           <!-- lessons:start (tools/make_landing_lists.py writes this list; don't edit by hand) -->
@@ -178,9 +486,10 @@
           </ol>
         </div>
       </section>
-    
+
       <section class="lp-section sb-bridge" anvil:name="bridge">
         <div class="ui-wrap">
+          <p class="lpc-kicker">Two postcards</p>
           <h2>Your neighbour is learning the same phrases. In English.</h2>
           <p class="sb-sec-lead">The Spanish course is built in both directions. The phrases you practise in Spanish are the same ones Spanish speakers practise in English, with culture notes explaining each side to the other. Why tipping matters in the US. Why nobody brings the bill in Madrid. When you finally sit down together, you'll both be ready.</p>
           <div class="sb-pair">
@@ -189,11 +498,12 @@
           </div>
         </div>
       </section>
-    
+
       <section class="lp-section sb-offline-sec">
         <div class="ui-wrap sb-offline-grid">
           <div>
-            <h2>No signal? No problem.</h2>
+            <p class="lpc-kicker">Off the map</p>
+            <h2>No signal, still playing.</h2>
             <p class="sb-sec-lead">Save lessons to your phone and they play with no signal at all: tunnels, the countryside, a car park. Save one pack of five, a level, or the whole course. Short on space? Stream instead.</p>
           </div>
           <ul class="sb-ticks sb-offline-list">
@@ -205,9 +515,10 @@
           </ul>
         </div>
       </section>
-    
+
       <section id="offer" class="lp-section sb-offer">
         <div class="ui-wrap">
+          <p class="lpc-kicker">Tickets</p>
           <h2>Pay once. Speak for life.</h2>
           <p class="sb-sec-lead">No subscription, nothing to cancel. A private tutor typically costs $25 to $40 an hour. Level 1 alone is 22½ hours of guided speaking, and it fits in your car.</p>
           <div class="sb-plans sb-plans-3">
@@ -253,14 +564,15 @@
           </div>
         </div>
       </section>
-    
+
       <section id="faq" class="lp-section">
         <div class="ui-wrap">
-          <h2 class="sb-center">Questions</h2>
+          <p class="lpc-kicker">From the glovebox</p>
+          <h2>Straight answers before your first drive</h2>
           <div class="lp-faq">
             <details><summary>How is this different from Duolingo?</summary><p>Duolingo is a fun way to build vocabulary and a daily habit, and lots of people love it. But most of the time you're reading and tapping, not speaking. Spoken Miles is all speaking: in every lesson, hundreds of phrases come out of your own mouth, timed so they move into long-term memory. Use both if you like. Spoken Miles is the one that gets you talking.</p></details>
             <details><summary>Is it safe to use while driving?</summary><p>Spoken Miles is audio only and never asks you to look at anything. Speaking out loud is like talking to a passenger. Keep your attention on the road; if traffic gets busy, just listen, or pause. Car mode in the app gives you one huge play button and nothing else.</p></details>
-            <details><summary>Which <span data-v="lang">Spanish</span> does it teach?</summary><p data-v="variant">Clear, neutral Spanish understood everywhere, using “ustedes” rather than Spain-only “vosotros”. The culture notes cover Spain, Mexico and South America, and Level 5 adds regional flavour.</p></details>
+            <details><summary><span>Which <span data-v="lang">Spanish</span> does it teach?</span></summary><p data-v="variant">Clear, neutral Spanish understood everywhere, using “ustedes” rather than Spain-only “vosotros”. The culture notes cover Spain, Mexico and South America, and Level 5 adds regional flavour.</p></details>
             <details><summary>Does it work without a signal, with the screen off?</summary><p>Yes. Save lessons to your phone (a pack of five, a level or the whole course) and they play with no signal. It keeps playing with the screen locked, and play, pause and skip work from the lock screen, your headphones and most car displays. Add Spoken Miles to your home screen and it opens like an app.</p></details>
             <details><summary>How long until I can have a conversation?</summary><p>By the end of Level 1 (about six weeks of workday commutes) you can handle greetings, cafés, shops, directions, hotels, the pharmacy, small talk and invitations. Real conversations grow through Levels 2 and 3.</p></details>
             <details><summary>Who are the voices?</summary><p data-v="voices">Natural-sounding AI voices: a woman and a man, so you hear how phrases change with who is speaking (“cansado”, “cansada”). That's also how we keep the price this low.</p></details>
@@ -270,13 +582,14 @@
           </div>
         </div>
       </section>
-    
+
       <section class="lp-section">
         <div class="ui-wrap">
           <div class="lp-band sb-final">
             <div><h2>Tomorrow's drive can be your first <span data-v="lang">Spanish</span> lesson.</h2><p>Or it can be another 45 minutes of the same radio. You choose.</p></div>
             <a href="#auth/signup" class="ui-btn lg sb-final-btn" anvil:name="band_link">Listen to lesson 1 free</a>
           </div>
+          <p class="lpc-maker">Built and run by Arkvital (arkvital.com), part of Addanapp</p>
           <p class="sb-credit">Inspired by the published spaced-recall research of Dr. Paul Pimsleur. Not affiliated with Pimsleur® or Simon &amp; Schuster, or with Duolingo®, a trademark of Duolingo, Inc.</p>
         </div>
       </section>
