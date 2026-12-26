@@ -427,6 +427,148 @@ meta_row = [r for r in ads["rows"] if r["source"] == "meta"][0]
 assert meta_row["signups"] == 1 and meta_row["buyers"] == 1 and meta_row["revenue_cents"] >= 24900 and meta_row["conversion"] == 100.0
 assert any(p["page"] == "#learn/french" for p in ads["pages"])
 
+# ---------------------------------------------------------------------------------- New Dawn: timelines, marks, parked review, miles
+import base64  # noqa: E402
+TL = M["Timeline"]
+for c in ("en-es", "en-fr", "en-it", "es-en"):
+    rows = TL.phrases(c, "L1-01")
+    assert len(rows) > 60 and all(a["end"] <= b["t"] + 1.6 for a, b in zip(rows, rows[1:])), c
+    assert TL.words(c, "L1-01", rows[0]["num"])[0], c
+as_user(ana)
+line = ok(call("get_lesson", "en-es", "L1-01"))
+assert len(line["line"]) % 10 == 0 and line["seconds"] == 2700 and line["teachers"] == [], "no teacher is claimed until there is one"
+p5 = TL.phrases("en-es", "L1-01")[5]
+assert ok(call("save_marks", [{"course": "en-es", "code": "L1-01", "t": p5["t"] + 2, "kind": "saved"},
+                              {"course": "en-es", "code": "L1-01", "t": p5["t"] + 2, "kind": "again"},
+                              {"course": "en-es", "code": "L2-05", "t": 100, "kind": "saved"},      # locked for Ana
+                              {"course": "en-es", "code": "L1-01", "t": -4, "kind": "saved"}, "junk"]))["saved"] == 2
+bad(call("save_marks", "junk"))
+assert call("marks_count")["count"] == 1
+rv = ok(call("parked_review", "en-es"))
+it = rv["items"][0]
+assert it["from"] < it["turn"] < it["reveal"] < it["to"] and it["prompt"] and it["answer"] and it["times"] == 2 and it["kind"] == "saved"
+bad(call("report_line", it["id"], ""))
+assert ok(call("report_line", it["id"], "The second word is cut off"))["mark"]["report"] == "open"
+as_user(bob)
+bad(call("mark_known", it["id"]), "only your own phrases")
+bad(call("report_line", it["id"], "not mine"))
+assert ok(call("parked_review"))["items"] == []
+assert denied("admin_reports") and denied("admin_teachers") and denied("admin_trip") and denied("admin_teacher_add", "en-es", 1, "X Y", "", "2026-12-01", True)
+as_user(admin)
+rep = call("admin_reports")["reports"]
+assert len(rep) == 1 and rep[0]["note"].startswith("The second")
+ok(call("admin_report_status", it["id"], "fixed"))
+as_user(ana)
+assert ok(call("parked_review"))["reports"][0]["report"] == "fixed"
+ok(call("mark_known", it["id"]))
+assert call("marks_count")["count"] == 0
+assert ok(call("mile_log"))["trip"] is None
+bad(call("set_trip", "abc", 5, "km"))
+bad(call("set_trip", 500, 10, "km"), "faster than a car")
+assert ok(call("set_trip", 18, 25, "km"))["trip"] == {"dist": 18.0, "minutes": 25, "unit": "km"}
+assert ok(call("mile_log"))["trip"]["dist"] == 18.0
+assert ok(call("set_trip", 0, 0, "km"))["trip"] is None
+
+# teachers: only a real, dated, agreed check is shown
+as_user(admin)
+bad(call("admin_teacher_add", "en-es", 1, "Test Teacher", "", "2026-12-01", False))
+bad(call("admin_teacher_add", "en-es", 1, "Test Teacher", "", "2999-01-01", True))
+tid = ok(call("admin_teacher_add", "en-es", 1, "Test Teacher", "From Madrid", "2026-12-01", True))["teacher"]["id"]
+as_user(ana)
+assert ok(call("get_lesson", "en-es", "L1-01"))["teachers"][0]["name"] == "Test Teacher"
+assert ok(call("get_lesson", "en-fr", "L1-01"))["teachers"] == []
+as_user(admin)
+ok(call("admin_teacher_remove", tid))
+
+# trip pack: nothing to buy until it is imported, connected and switched on
+as_user(ana)
+assert ok(call("trip_info", "en-es"))["open"] is False and ok(call("trip_info", "en-es"))["lessons"] == []
+bad(call("checkout", "estrip"), "not on sale")
+bad(call("trip_info", "es-en"))
+assert not any(o["kind"] == "trip" for o in ok(call("shop_info", "en-es"))["products"])
+as_user(admin)
+one = {"seconds": 700, "mb": 5.0, "marks": [10, 20, 650, 690], "tl": "02s0f0g000" + "0500f0g4mp",
+       "title": {"en": "Test", "es": "Prueba"}, "situation": {"en": "A test", "es": "Una prueba"}, "pairs": [["Hello", "Hola", "F"], ["Thanks", "Gracias", "M"]]}
+bad(call("admin_trip_import", "{}"))
+bad(call("admin_trip_import", json.dumps({"kind": "spoken-miles-trip-pack", "lessons": [dict(one, n=1, course="en-es", code="T-09")]})))
+bad(call("admin_trip_switch", "en-es", True), "not complete")
+packs = [dict(one, n=n, course="en-es", code="T-%02d" % n) for n in range(1, 7)]
+assert ok(call("admin_trip_import", json.dumps({"kind": "spoken-miles-trip-pack", "lessons": packs})))["count"] == 6
+assert ok(call("admin_trip_switch", "en-es", True))["courses"][0]["selling"]
+tina = person("tina@example.com", "Tina")
+as_user(tina)
+ti = ok(call("trip_info", "en-es"))
+assert ti["open"] and not ti["owned"] and len(ti["lessons"]) == 6 and ti["price"] == 9
+assert ok(call("get_lesson", "en-es", "T-01"))["locked"] == "trip", "locked before buying"
+assert any(o["kind"] == "trip" and not o["owned"] for o in ok(call("shop_info", "en-es"))["products"])
+bad(call("checkout", "estrip", True), "not a gift")
+ok(call("checkout", "estrip"))
+before = [(o["product"], o["price"]) for o in ok(call("shop_info", "en-es"))["products"] if o["kind"] != "trip"]
+assert paid(tina, "estrip", 900, "t1") == "granted"
+assert Cat.owned_levels(tina, "en-es") == set() and TL.phrases("en-es", "T-01")[1]["new"]
+assert before == [(o["product"], o["price"]) for o in ok(call("shop_info", "en-es"))["products"] if o["kind"] != "trip"], "the pack changes no course price"
+tl = ok(call("get_lesson", "en-es", "T-01"))
+assert not tl["locked"] and tl["seconds"] == 700 and tl["next"]["code"] == "T-02" and len(tl["pairs"]) == 2, tl
+assert ok(call("get_lesson", "en-es", "L1-07"))["locked"] == "level1", "the pack opens no course lesson"
+ok(call("save_progress", "en-es", "T-01", 690, 60))
+lib = call("library", "en-es")
+assert lib["trip"] == {"owned": True, "count": 6, "done": 1} and lib["next"]["code"] == "L1-01", lib["next"]
+ok(call("save_marks", [{"course": "en-es", "code": "T-01", "t": 12, "kind": "saved"}]))
+assert ok(call("parked_review"))["items"][0]["prompt"] == "Hello"
+assert Shop.handle_event({"type": "charge.refunded", "data": {"object": {"payment_intent": "pi_t1", "refunded": True}}}).startswith("refunded")
+assert ok(call("get_lesson", "en-es", "T-01"))["locked"] == "trip", "a refund locks it again"
+
+# waitlists for things that don't exist yet
+ok(call("join_waitlist", "quebec@example.com", "en-qc", "quebec page"))
+bad(call("join_waitlist", "quebec@example.com", "en-xx", ""))
+as_user(admin)
+assert any(w["course_name"] == "Québec French" for w in call("admin_waitlist")["items"])
+
+# a gift with a day and a voice message
+as_user(eva)
+assert paid(eva, "gfr1", 1500, "gv") == "gift"
+gc = call("latest_gift", "fr1")["gift"]["code"]
+later = (now + dt.timedelta(days=3)).isoformat()
+as_user(dad)
+bad(call("set_gift_date", gc, later, "x", "x"), "only the giver")
+as_user(eva)
+bad(call("set_gift_date", gc, "tomorrow", "", ""))
+bad(call("set_gift_date", gc, (now - dt.timedelta(days=1)).isoformat(), "", ""))
+voice = base64.b64encode(b"v" * 4000).decode()
+bad(call("set_gift_voice", gc, voice, "text/html", 5))
+bad(call("set_gift_voice", gc, voice, "audio/webm", 400))
+bad(call("set_gift_voice", gc, base64.b64encode(b"v" * 950000).decode(), "audio/webm", 50))
+ok(call("set_gift_voice", gc, voice, "audio/webm;codecs=opus", 5))
+ex = ok(call("set_gift_date", gc, later, "2027-06-20 08:00", "America/Toronto"))["extras"]
+assert ex["sealed"] and ex["voice"] and ex["voice_until"] > later
+ok(call("set_gift_note", gc, "Papa", "A secret note"))
+as_user(None)
+sealed = ok(call("gift_public", gc))["gift"]
+assert sealed["sealed"] and "message" not in sealed and "label" not in sealed and "voice" not in sealed and sealed["tz"] == "America/Toronto", sealed
+bad(call("gift_voice", gc), "not before the day")
+as_user(dad)
+bad(call("redeem_gift", gc), "not before the day")
+xr = T.gift_extras.get(code=gc)
+xr["opens_at"] = now - dt.timedelta(minutes=1)
+as_user(None)
+opened = ok(call("gift_public", gc))["gift"]
+assert not opened["sealed"] and opened["message"] == "A secret note" and opened["voice"]
+assert base64.b64decode(ok(call("gift_voice", gc))["data"]) == b"v" * 4000
+as_user(dad)
+ok(call("redeem_gift", gc))
+bad(call("delete_gift_voice", gc), "only the giver")
+as_user(eva)
+bad(call("set_gift_date", gc, later, "", ""), "already opened")
+assert ok(call("delete_gift_voice", gc))["extras"]["voice"] is False
+bad(call("gift_voice", gc))
+xr.update(voice=__import__("anvil").BlobMedia("audio/webm", b"x" * 900), voice_until=now - dt.timedelta(days=1))
+assert M["GiftDates"].clean_up() == 1 and xr["voice"] is None, "gone after its end date"
+# a giver without a typed name is never shown by their email
+nn = person("no.name.giver@example.com")
+as_user(nn)
+assert paid(nn, "gfr1", 1500, "gn") == "gift"
+assert ok(call("gift_public", call("latest_gift", "fr1")["gift"]["code"]))["gift"]["from_name"] == ""
+
 # ---------------------------------------------------------------------------------- Privacy & Terms
 if "legal_server" in M:
     as_user(ana)
@@ -443,7 +585,7 @@ assert "email" in r["tables"]["users"] and "product" in r["tables"]["purchases"]
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
 PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept", "shop_info", "join_waitlist",
-          "gift_public"}
+          "gift_public", "gift_voice", "trip_info"}
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
         continue

@@ -32,6 +32,10 @@ TARGET_NAMES: dict = {"en": {"es": "Spanish", "fr": "French", "it": "Italian", "
 ALL_LEVELS = [1, 2, 3, 4, 5]
 KINDS: dict = {"complete": [1, 2, 3, 4, 5], "upgrade": [2, 3, 4, 5]}
 
+# Not courses, only something people can ask to hear about (the waitlist table keeps these codes).
+INTERESTS: dict = {"en-qc": "Québec French", "trip-en-es": "Trip pack, Spanish", "trip-en-fr": "Trip pack, French",
+                   "trip-en-it": "Trip pack, Italian"}
+
 
 def _products():
     out: dict = {}
@@ -41,6 +45,9 @@ def _products():
             out[s + str(n)] = {"courses": [c], "kind": "level", "level": n, "levels": [n]}
         out[s + "all"] = {"courses": [c], "kind": "complete", "levels": KINDS["complete"]}
         out[s + "up"] = {"courses": [c], "kind": "upgrade", "levels": KINDS["upgrade"]}
+    # Six short lessons for a trip that starts soon (server_code/TripPacks.py): their own thing, no course levels.
+    for c in FOR_LEARNER["en"]:
+        out[str(COURSES[c]["short"]) + "trip"] = {"courses": [c], "kind": "trip", "levels": []}
     # Every language for English speakers, lifetime: Spanish + French + Italian, all five levels.
     out["trio"] = {"courses": list(FOR_LEARNER["en"]), "kind": "bundle", "levels": KINDS["complete"]}
     return out
@@ -69,4 +76,4 @@ def product_for(course, kind, level=1):
     s = str(COURSES[course]["short"])
     if kind in ("level", "level1"):
         return s + str(level)
-    return s + {"complete": "all", "upgrade": "up"}[kind]
+    return s + {"complete": "all", "upgrade": "up", "trip": "trip"}[kind]

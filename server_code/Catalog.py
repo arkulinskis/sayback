@@ -27,7 +27,20 @@ def course_name(course):
     return _DATA["courses"][course]["name"]
 
 
+def is_pack(code):
+    """T-01 ... T-06 = a trip pack lesson (TripPacks.py), not one of the 150."""
+    return str(code or "").startswith("T-")
+
+
+def seconds(course, code):
+    """How long a lesson is: 45 minutes, a trip pack lesson 12."""
+    ls = lesson(course, code)
+    return float((ls or {}).get("seconds") or 2700)
+
+
 def level_name(level, lang="en"):
+    if not level:
+        return {"en": "Trip pack", "es": "Paquete de viaje"}[lang]
     return _DATA["levels"][str(level)][lang]
 
 
@@ -36,12 +49,19 @@ def lessons(course):
 
 
 def lesson(course, code):
+    if is_pack(code):
+        from . import TripPacks
+        return TripPacks.lesson(course, code)
     return _INDEX.get(course, {}).get(code)
 
 
 def neighbours(course, code):
     """(previous code, next code) in course order, None at either end."""
-    codes = [ls["code"] for ls in lessons(course)]
+    if is_pack(code):
+        from . import TripPacks
+        codes = [ls["code"] for ls in TripPacks.lessons(course)]
+    else:
+        codes = [ls["code"] for ls in lessons(course)]
     if code not in codes:
         return None, None
     i = codes.index(code)
@@ -77,6 +97,9 @@ def can_play(user, course, code):
         return False
     if C.is_admin(user) or is_free(code):
         return True
+    if is_pack(code):
+        from . import TripPacks
+        return TripPacks.owned(user, course)
     return ls["level"] in owned_levels(user, course)
 
 
@@ -86,5 +109,7 @@ def why_locked(user, course, code):
         return "signin"
     if can_play(user, course, code):
         return ""
+    if is_pack(code):
+        return "trip"
     ls = lesson(course, code)
     return "level%d" % (ls["level"] if ls else 1)

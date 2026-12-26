@@ -13,7 +13,7 @@ import anvil.server
 from anvil.tables import app_tables
 
 from . import common as C
-from . import Audio, Catalog, DemoData, Shop
+from . import Audio, Catalog, DemoData, Shop, Teachers, Timeline, TripPacks
 from . import courses as K
 
 LESSON_SECONDS = 2700
@@ -118,7 +118,7 @@ def _tile(ls, prog, me, course):
 
 def next_lesson(me, course, prog):
     """The lesson to press play on: a started one (most recent), else the first one not done yet."""
-    started = [r for r in prog.values() if not r["done"] and (r["position"] or 0) > 20]
+    started = [r for r in prog.values() if not Catalog.is_pack(r["code"]) and not r["done"] and (r["position"] or 0) > 20]
     if started:
         r = max(started, key=lambda x: x["updated"] or C.now())
         ls = Catalog.lesson(course, r["code"])
@@ -159,8 +159,18 @@ def library(course=None, level=None, today="", fallback=None):
             "next": nd, "stats": stats(me, course, today), "owned": sorted(owned), "is_admin": C.is_admin(me),
             "courses": [{"course": c, "lang": K.COURSES[c]["lang"], "learner": K.COURSES[c]["learner"],
                          "owned": bool(Catalog.owned_levels(me, c))} for c in Catalog.COURSES],
-            "done_total": len([1 for r in prog.values() if r["done"]]),
+            "done_total": len([1 for r in prog.values() if r["done"] and not Catalog.is_pack(r["code"])]),
+            "trip": trip_line(me, course, prog), "teachers": Teachers.shown(course),
             "shop": Shop.shop_public(course, me), "audio": Audio.status() != "none"}
+
+
+def trip_line(me, course, prog):
+    """The trip pack in the library: only when this person owns it, or it can really be bought."""
+    mine = TripPacks.owned(me, course)
+    if not mine and not TripPacks.on_sale(course):
+        return None
+    rows = TripPacks.lessons(course)
+    return {"owned": mine, "count": len(rows), "done": len([1 for ls in rows if prog.get(ls["code"]) is not None and prog[ls["code"]]["done"]])}
 
 
 @anvil.server.callable(require_user=True)
@@ -173,12 +183,13 @@ def get_lesson(course, code):
     r = app_tables.progress.get(user=me, course=course, code=code)
     prev, nxt = Catalog.neighbours(course, code)
     url = download = transcript = None
-    cues = ""
+    cues = line = ""
     if not why:
         url = Audio.url_for(ls["file"])
         download = Audio.url_for(ls["file"], ls["download"])
         transcript = Audio.url_for(ls["file"][:-4] + ".txt", ls["download"][:-4] + ".txt")
         cues = lesson_cues(course, code)   # only for lessons the person may hear
+        line = Timeline.text(course, code)
     updated = r["updated"] if r is not None else None
     def brief(c):
         x = Catalog.lesson(course, c) if c else None
@@ -190,7 +201,8 @@ def get_lesson(course, code):
                 pairs=ls["pairs"] if not why else ls["pairs"][:3], pair_count=len(ls["pairs"]),
                 url=url, download=download, transcript=transcript, audio=Audio.status() != "none",
                 position=int((r["position"] or 0) if r is not None else 0), done=bool(r is not None and r["done"]),
-                updated=int(updated.timestamp() * 1000) if updated is not None else 0, cues=cues,
+                updated=int(updated.timestamp() * 1000) if updated is not None else 0, cues=cues, line=line,
+                seconds=Catalog.seconds(course, code), pack=Catalog.is_pack(code), teachers=Teachers.shown(course, ls["level"]),
                 prev=brief(prev), next=brief(nxt), shop=Shop.shop_public(course, me) if why else None)
 
 
@@ -233,11 +245,12 @@ def save_progress(course, code, position, listened=0, done=False, today="", queu
     if not Catalog.can_play(me, course, code):
         return C.fail("This lesson is locked.")
     try:
-        position = max(0.0, min(float(position or 0), LESSON_SECONDS))
+        length = Catalog.seconds(course, code)
+        position = max(0.0, min(float(position or 0), length))
         listened = max(0.0, min(float(listened or 0), 600.0 if queued else 120.0))
     except (TypeError, ValueError):
         return C.fail("Bad position.")
-    finished = bool(done) or position >= LESSON_SECONDS * DONE_AT
+    finished = bool(done) or position >= length * DONE_AT
     r = app_tables.progress.get(user=me, course=course, code=code)
     if r is None:
         r = app_tables.progress.add_row(user=me, course=course, code=code, position=0, done=False, completions=0,
@@ -308,6 +321,7 @@ def offline_meta(me, course, ls):
             "level_name": {"en": Catalog.level_name(ls["level"], "en"), "es": Catalog.level_name(ls["level"], "es")},
             "title": ls["title"], "situation": ls["situation"], "emotion": ls["emotion"], "culture": ls["culture"],
             "marks": ls["marks"], "pairs": ls["pairs"], "pair_count": len(ls["pairs"]), "cues": lesson_cues(course, ls["code"]),
+            "line": Timeline.text(course, ls["code"]), "seconds": Catalog.seconds(course, ls["code"]),
             "prev": {"code": prev} if prev else None, "next": {"code": nxt} if nxt else None}
 
 

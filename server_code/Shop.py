@@ -27,11 +27,12 @@ from . import common as C
 from . import Catalog
 from . import courses as K
 from . import Gifts
+from . import TripPacks
 
 PRODUCTS: dict = K.PRODUCTS          # client_code/courses.py: <short>1 / <short>all / <short>up per course + "trio"
 GIFT_KINDS = ("level", "complete", "bundle")   # what can be bought as a gift (Level 1 only, as the level gift)
 DEFAULTS: dict = {"currency": "$", "currency_code": "USD",
-                  "prices": {"level": 15, "complete": 59, "bundle": 119},
+                  "prices": {"level": 15, "complete": 59, "bundle": 119, "trip": 9},
             "links": {}, "guarantee_days": 30}
 TOLERANCE = 300     # seconds, as Stripe recommends
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[a-z]{2,}$", re.I)
@@ -82,8 +83,8 @@ def price_of(user, product, gift=False, s=None):
     s = s or settings()
     p = PRODUCTS[product]
     kind = p["kind"]
-    if kind == "bundle":
-        return s["prices"]["bundle"]
+    if kind in ("bundle", "trip"):
+        return s["prices"][kind]
     if gift:
         return s["prices"]["level" if kind == "level" else "complete"]
     missing, rest = course_left(user, p["courses"][0], s)
@@ -114,6 +115,10 @@ def products_for(course, user=None, want=""):
     b = bundle_offer(course, user, s)
     if b:
         out.append(b)
+    if TripPacks.on_sale(course) or TripPacks.owned(user, course):
+        code = TripPacks.product(course)
+        out.append({"product": code, "kind": "trip", "price": s["prices"]["trip"], "owned": TripPacks.owned(user, course),
+                    "open": is_open(s, code)})
     return out
 
 
@@ -169,6 +174,8 @@ def user_from_ref(ref):
 
 def owns(user, product):
     p = PRODUCTS[product]
+    if p["kind"] == "trip":
+        return TripPacks.owned(user, p["courses"][0])
     return all(set(p["levels"]) <= Catalog.owned_levels(user, c) for c in p["courses"])
 
 
@@ -212,6 +219,8 @@ def checkout(product, gift=False):
         return C.fail("That one can't be given as a gift.")
     if not gift and owns(me, product):
         return C.fail("You already own this. It's in your library.")
+    if p["kind"] == "trip" and not TripPacks.on_sale(p["courses"][0]):
+        return C.fail("The trip pack isn't on sale yet.")
     if p["kind"] == "upgrade":
         product, p = K.product_for(p["courses"][0], "complete"), PRODUCTS[K.product_for(p["courses"][0], "complete")]
     s = settings()
@@ -274,7 +283,7 @@ def product_name(product, course=None):
     c = course or (p.get("courses") or ["en-es"])[0]
     kind = p.get("kind")
     part = ("Level %d, %s" % (p["level"], Catalog.level_name(p["level"])) if kind == "level" else
-            {"complete": "complete course", "upgrade": "Levels 2 to 5"}.get(kind, ""))
+            {"complete": "complete course", "upgrade": "Levels 2 to 5", "trip": "trip pack"}.get(kind, ""))
     return "%s, %s" % (Catalog.course_name(c), part)
 
 
@@ -413,7 +422,7 @@ def join_waitlist(email, course, source=""):
     email = C.text(email or (me["email"] if me else ""), 200).lower()
     if not EMAIL.match(email):
         return C.fail("That email doesn't look right. Check it and try again.")
-    if not Catalog.course_ok(course):
+    if not Catalog.course_ok(course) and course not in K.INTERESTS:
         return C.fail("There's no such course.")
     if C.rate_limited("waitlist", 5, 3600):
         return C.fail("That's a lot of sign-ups from one browser. Please try again later.")
@@ -525,7 +534,7 @@ def admin_set_refunded(purchase_id, flag):
 def admin_waitlist():
     C.require_admin()
     rows = sorted(app_tables.waitlist.search(), key=lambda r: r["created"], reverse=True)
-    items = [{"id": r.get_id(), "email": r["email"], "course": r["course"], "course_name": Catalog.course_name(r["course"]),
+    items = [{"id": r.get_id(), "email": r["email"], "course": r["course"], "course_name": K.INTERESTS.get(r["course"]) or Catalog.course_name(r["course"]),
               "source": r["source"] or "", "created": C.iso(r["created"]), "demo": bool(r["is_demo"])} for r in rows]
     csv = "email,course,source,joined\n" + "".join(
         '"%s",%s,"%s",%s\n' % (str(i["email"]).replace('"', ""), i["course"], str(i["source"]).replace('"', ""), str(i["created"])[:10])

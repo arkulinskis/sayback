@@ -14,6 +14,7 @@ from anvil.tables import app_tables
 
 from . import common as C
 from . import courses as K
+from . import GiftDates
 
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
@@ -53,8 +54,9 @@ def card(g, for_buyer=False):
     d = {"code": g["code"], "nice": nice(g["code"]), "product": g["product"], "kind": p.get("kind", ""),
          "courses": list(p.get("courses") or []), "label": _product_label(g["product"]),
          "to_name": g["to_name"] or "", "message": g["message"] or "",
-         "from_name": (C.name_of(g["buyer"]).split(" ")[0] if g["buyer"] is not None else ""),
+         "from_name": C.typed_name(g["buyer"]).split(" ")[0],
          "redeemed": g["redeemed_by"] is not None, "refunded": bool(g["refunded"])}
+    d.update(GiftDates.extras(g["code"]))
     if for_buyer:
         d["created"] = C.iso(g["created"])
         d["redeemed_at"] = C.iso(g["redeemed_at"]) if g["redeemed_at"] else ""
@@ -107,7 +109,10 @@ def gift_public(code):
     g = app_tables.gifts.get(code=clean(code))
     if g is None:
         return C.fail("We can't find that gift code. Check the letters on the card.")
-    return C.ok(gift=card(g))
+    d = card(g)
+    if d["sealed"] and g["buyer"] != C.me():      # before its day the link says only that a gift is waiting, and when it opens
+        d = {k: d[k] for k in ("code", "nice", "to_name", "opens_at", "opens_text", "tz", "sealed", "refunded", "redeemed")}
+    return C.ok(gift=d)
 
 
 @anvil.server.callable(require_user=True)
@@ -124,8 +129,10 @@ def redeem_gift(code):
         if g["redeemed_by"] == me:
             return C.ok(course=(K.PRODUCTS[g["product"]]["courses"])[0], already=True)
         return C.fail("This gift has already been opened by someone else.")
+    if GiftDates.sealed(g["code"]):
+        return C.fail("This gift isn't open yet. Come back on the day it says.")
     from . import Shop
-    giver = C.name_of(g["buyer"]) if g["buyer"] is not None else "someone"
+    giver = C.typed_name(g["buyer"]) or "someone"
     Shop.grant(me, me["email"], g["product"], "gift", currency=g["currency"] or "", intent=g["payment_intent"] or "",
                note="Gift from %s (%s)" % (giver, nice(g["code"])))
     g.update(redeemed_by=me, redeemed_at=C.now())
@@ -136,6 +143,7 @@ def redeem_gift(code):
 @anvil.server.callable(require_user=True)
 def admin_gifts():
     C.require_admin()
+    GiftDates.clean_up()
     rows = sorted(app_tables.gifts.search(), key=lambda r: r["created"], reverse=True)
     out = []
     for g in rows[:300]:
