@@ -1,0 +1,30 @@
+<anvil-form layout="Spoken_Miles.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap smx-page smx-trip">
+      <nav aria-label="Course" data-ta="aria-label" class="ui-seg sb-switch">
+        <a href="#trip/spanish" data-t anvil:name="sw_es">Spanish</a><a href="#trip/french" data-t anvil:name="sw_fr">French</a><a href="#trip/italian" data-t anvil:name="sw_it">Italian</a>
+      </nav>
+      <anvil-component type="Label" name="heading" prop:role='["page-title"]'></anvil-component>
+      <p class="smx-lead" data-t>Leaving in a few weeks? Six lessons of about 12 minutes, only for the situations you'll be in. Same method: you hear it, you say it, you hear the answer.</p>
+      <div class="smx-two">
+        <section><anvil-component type="RepeatingPanel" name="lessons" prop:item_template="Spoken_Miles.Items.TripLesson" prop:role='["smx-rows"]'></anvil-component></section>
+        <aside class="smx-trip-side">
+          <anvil-component type="Label" name="mine_line" prop:role='["smx-lead"]' prop:text="It's yours. Pick a lesson."></anvil-component>
+          <div anvil:name="sell_part">
+            <p class="smx-price"><anvil-component type="Label" name="price" prop:role='["smx-price-n"]'></anvil-component><span data-t>one time, yours to keep</span></p>
+            <anvil-component type="Button" name="buy_button" prop:text="Get the trip pack" prop:role='["btn","btn-primary","btn-lg","ic-cart"]'></anvil-component>
+            <p class="fine-print" data-t>Separate from the course: it doesn't unlock course levels, and buying it doesn't change their price.</p>
+          </div>
+          <div anvil:name="wait_part">
+            <div anvil:name="wait_ask">
+              <h2 data-t>Not on sale yet</h2>
+              <p data-t>Leave your email and we write once, the day it is. Nothing else.</p>
+              <div class="smx-fields"><anvil-component type="TextBox" name="email_box" prop:type="email" prop:placeholder="you@example.com"></anvil-component><anvil-component type="Button" name="wait_button" prop:text="Tell me" prop:role='["btn","btn-primary"]'></anvil-component></div>
+            </div>
+            <anvil-component type="Label" name="wait_done" prop:role='["msg-note"]' prop:visible="false" prop:text="You're on the list. We'll write once."></anvil-component>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -1,10 +1,10 @@
 <anvil-form layout="Spoken_Miles.Layouts.Shell">
   <anvil-block slot="content">
-    <div class="page-landing sb-landing sb-choose">
+    <div class="page-landing sb-landing sb-choose smx-choose">
       <!-- #landing: the front door. Asks which language you speak and which you want to learn, then sends you to that
            course's sales page (#learn/spanish, #learn/french, #learn/italian, or #es for Spanish speakers).
            Ads skip this page and link straight to those pages. Keep .lp-hero and the sign-up link inside it. -->
-      <section class="lp-hero sb-hero">
+      <section class="lp-hero sb-hero smx-hero">
         <div class="ui-wrap">
           <div class="sb-hero-copy">
             <h1>Learn a language on the drive you already take.</h1>
@@ -30,71 +30,64 @@
                 </div>
               </div>
             </div>
-            <ul class="sb-proof">
-              <li><b>150</b> lessons per language</li>
-              <li><b>112</b> hours of speaking</li>
-              <li><b>Lifetime</b> access, pay once</li>
-            </ul>
+            <p class="smx-free"><a href="#auth/signup" class="ui-btn primary lg">Listen to lesson 1 free</a><span>All 45 minutes, with a free account.</span></p>
           </div>
           <div class="sb-windshield">
-            <div class="sb-ws-head"><span class="sb-ws-dot"></span><span>Spanish · Lesson 1 · Hello and first words</span></div>
             <anvil-component type="Spoken_Miles.Components.RoadDemo" name="road" prop:course="en-es" prop:lang="en"></anvil-component>
-            <p class="sb-ws-note">Press play, then answer out loud in the pause. Yes, really. Out loud.</p>
+            <p class="sb-ws-note">This road is lesson 1. Every sign is a phrase, and the painted stretches are the silences where you speak. Press play, or pick a sign.</p>
           </div>
         </div>
       </section>
     
-      <section id="why" class="lp-section sb-vs">
-        <div class="ui-wrap">
-          <h2>Great at the app. Stuck in the conversation?</h2>
-          <p class="sb-sec-lead">If you have a 300-day streak and still freeze when someone actually talks to you, it isn't you. Most language apps train you to <em>recognise</em> words on a screen: tap the right picture, match the pairs, type the missing word. Conversation needs something else: pulling the phrase out of your own head and saying it out loud, before the moment passes. That's the only thing Spoken Miles does.</p>
-          <div role="table" aria-label="Tap-and-streak apps compared with Spoken Miles" class="sb-compare">
-            <div role="row" class="sb-cmp-row sb-cmp-head"><span role="columnheader"></span><span role="columnheader">Tap-and-streak apps</span><span role="columnheader">Spoken Miles</span></div>
-            <div role="row" class="sb-cmp-row"><span role="rowheader">What you do</span><span role="cell">Tap, match, type</span><span role="cell"><b>Say every phrase out loud</b></span></div>
-            <div role="row" class="sb-cmp-row"><span role="rowheader">Where your eyes are</span><span role="cell">On a screen</span><span role="cell"><b>On the road</b></span></div>
-            <div role="row" class="sb-cmp-row"><span role="rowheader">Phrases you speak</span><span role="cell">A few, if any</span><span role="cell"><b>250 to 320 a lesson</b></span></div>
-            <div role="row" class="sb-cmp-row"><span role="rowheader">What it trains</span><span role="cell">Recognising</span><span role="cell"><b>Recalling and speaking</b></span></div>
-            <div role="row" class="sb-cmp-row"><span role="rowheader">How you pay</span><span role="cell">Every month</span><span role="cell"><b>Once. Yours for life.</b></span></div>
+      <section id="why" class="smx-sec">
+        <div class="ui-wrap smx-why">
+          <h2>You know the words. Can you say them in time?</h2>
+          <div>
+            <p class="smx-lead">Reading a phrase and saying one are different skills. Here you never read. You hear "Good evening", there's a silence, and the Spanish has to come out of your own mouth before the voice gives you the answer.</p>
+            <dl class="smx-facts">
+              <div><dt>250 to 320</dt><dd>times you speak in one lesson</dd></div>
+              <div><dt>20</dt><dd>new phrases a day, mixed with the ones from earlier lessons</dd></div>
+              <div><dt>150</dt><dd>lessons per language, about 112 hours</dd></div>
+              <div><dt>Once</dt><dd>is how often you pay. It's yours for life.</dd></div>
+            </dl>
           </div>
         </div>
       </section>
-    
-      <section id="miles" class="sb-band">
+
+      <section id="miles" class="sb-band smx-band">
         <div class="ui-wrap">
-          <h2>You already drive the miles. Make them speak.</h2>
-          <p class="sb-band-lead">The average commute is long enough for a lesson each way. Spoken Miles fills the time your hands are on the wheel and your head is free, with a language you'll actually use.</p>
-          <ol class="sb-day">
-            <li><time>7:40</time><b>The commute</b><span>Your car becomes a classroom. Eyes on the road, voice on the language.</span></li>
-            <li><time>8:15</time><b>The school run</b><span>Ten minutes there, ten back. Forty phrases said out loud.</span></li>
-            <li><time>12:30</time><b>The errands</b><span>Groceries, the pharmacy, the post office: one lesson, three stops.</span></li>
-            <li><time>Sat</time><b>The road trip</b><span>Two hours on the highway: three lessons and a stronger accent.</span></li>
-          </ol>
-          <p class="sb-math">45 minutes a workday = <b>3¾ hours of speaking a week</b>. Level 1 done in six weeks, without "finding time" once.</p>
+          <h2>However long your drive is.</h2>
+          <ul class="smx-ways">
+            <li><b class="smx-big">22 min</b><div><h3>Say how long you have</h3><p>Type 22 minutes and the lesson stops after about 22 minutes, between two phrases, never in the middle of one. Tomorrow it goes on from there.</p></div></li>
+            <li><b class="smx-big">+4 s</b><div><h3>Take the time you need</h3><p>Longer silences, slower voices, or both. Set it before you leave; the lesson remembers.</p></div></li>
+            <li><b class="smx-big">2</b><div><h3>Learn with a passenger</h3><p>A voice says whose turn it is: driver, passenger, or together. <a href="#together">Hear how it sounds</a></p></div></li>
+            <li><b class="smx-big">P</b><div><h3>Go over it when you're parked</h3><p>One big button saves a phrase you missed. Three minutes in the car park and you've said them all again.</p></div></li>
+          </ul>
+          <p class="sb-math">45 minutes a workday is <b>3¾ hours of speaking a week</b>. Level 1 takes six weeks of that.</p>
+          <p class="smx-band-links"><a href="#car">Set it up in your car</a></p>
         </div>
       </section>
-    
-      <section class="lp-section sb-gift-band-sec">
-        <div class="ui-wrap">
-          <div class="sb-gift-band">
-            <div aria-hidden="true" class="sb-gift-art"><i class="ic ic-car"></i></div>
-            <div>
-              <h2>Know someone who's always "going to learn Italian"?</h2>
-              <p>Give them a language for the road. Dad's commute, Mum's road trips, a friend moving abroad: a gift card they open with one tap, and lifetime access to every lesson.</p>
-            </div>
-            <a href="#gift" class="ui-btn primary lg">Give it as a gift <i class="ic ic-arrow"></i></a>
+
+      <section class="smx-sec smx-giftsec">
+        <div class="ui-wrap smx-why">
+          <h2>Know someone who's always "going to learn Italian"?</h2>
+          <div>
+            <p class="smx-lead">Give them a language for the road. Add your own voice, pick the day it opens, and send the link yourself. They open it with a free account and it's theirs for life.</p>
+            <a href="#gift" class="ui-btn lg">Give it as a gift <i class="ic ic-arrow"></i></a>
           </div>
         </div>
       </section>
-    
+
       <section id="faq" class="lp-section">
         <div class="ui-wrap">
           <h2 class="sb-center">Questions</h2>
-          <div class="lp-faq">
-            <details><summary>How is this different from Duolingo?</summary><p>Duolingo is a fun way to build vocabulary and a daily habit, and lots of people love it. But most of the time you're reading and tapping, not speaking. Spoken Miles is all speaking: in every lesson, hundreds of phrases come out of your own mouth, timed so they move into long-term memory. Use both if you like. Spoken Miles is the one that gets you talking.</p></details>
-            <details><summary>Is it safe to use while driving?</summary><p>It's audio only and never asks you to look at anything. Speaking out loud is like talking to a passenger. Keep your attention on the road; if traffic gets busy, just listen, or pause. Car mode gives you one huge play button and nothing else.</p></details>
+          <div class="lp-faq smx-faq">
+            <details><summary>How is this different from Duolingo?</summary><p>Duolingo is an app you use on a screen. Spoken Miles has no screen part at all: it's a voice that asks and a silence where you answer, hundreds of times a lesson, so you can do it while driving. Many people will want both.</p></details>
+            <details><summary>Is it safe to use while driving?</summary><p>It's audio only and never asks you to look at anything, but answering does take some attention, and you are the one responsible for driving safely. When the road needs you, just listen, or pause. Car mode has very large buttons, and everything you'd want to read or type waits until you're parked.</p></details>
+            <details><summary>Does it work with CarPlay or Android Auto?</summary><p>There is no Spoken Miles app for them. It plays from your phone's browser over Bluetooth or a cable, and many cars show the title and work with their own play and next buttons. The <a href="#car">car page</a> has a test for yours. You can also put your MP3 files in a music app that supports them.</p></details>
             <details><summary>Does it work without a signal?</summary><p>Yes. Save a lesson, a pack of five, a level or the whole course to your phone, and it plays with no signal at all: tunnels, the countryside, a car park. Or stream it if your phone is short on space.</p></details>
             <details><summary>Do I pay every month?</summary><p>No. You pay once and every lesson you bought is yours for life, with no subscription and nothing to cancel.</p></details>
-            <details><summary>Can I give it as a present?</summary><p>Yes. Buy it as a gift, add a message, then print the card or send the link. They open it with a free account and it's theirs for life.</p></details>
+            <details><summary>Can I give it as a present?</summary><p>Yes. Buy it as a gift, add a message, your voice and the day it opens, then print the card or send the link. They open it with a free account and it's theirs for life.</p></details>
             <details><summary>Can I try it first?</summary><p>Yes. Make a free account and the whole of lesson 1 is yours, all 45 minutes, in any language.</p></details>
           </div>
         </div>
@@ -103,7 +96,7 @@
       <section class="lp-section">
         <div class="ui-wrap">
           <div class="lp-band sb-final">
-            <div><h2>Tomorrow's drive can be your first lesson.</h2><p>Or it can be another 45 minutes of the same radio. You choose.</p></div>
+            <div><h2>Tomorrow's drive can be your first lesson.</h2></div>
             <a href="#auth/signup" class="ui-btn lg sb-final-btn" anvil:name="band_link">Listen to lesson 1 free</a>
           </div>
           <p class="sb-credit">Inspired by the published spaced-recall research of Dr. Paul Pimsleur. Not affiliated with Pimsleur® or Simon &amp; Schuster, or with Duolingo®, a trademark of Duolingo, Inc.</p>

@@ -11,8 +11,15 @@
         <anvil-component type="Label" name="gc_what" prop:role='["sb-gc-what"]'></anvil-component>
         <anvil-component type="Label" name="gc_msg" prop:role='["sb-gc-msg"]'></anvil-component>
         <anvil-component type="Label" name="gc_from" prop:role='["sb-gc-from"]'></anvil-component>
+        <div class="smx-voice" anvil:name="voice_part"><anvil-component type="Button" name="voice_button" prop:text="Play the voice message" prop:role='["btn","btn-lg","ic-play"]'></anvil-component><audio controls class="smx-audio" anvil:dom-node="player" aria-label="Voice message" data-ta="aria-label"></audio></div>
         <div aria-hidden="true" class="sb-gc-road"><i></i><i></i><i></i></div>
       </div>
+      <section class="smx-sealed" anvil:name="sealed_part">
+        <i class="ic ic-gift"></i>
+        <anvil-component type="Label" name="sealed_title" prop:role='["smx-sealed-t"]'></anvil-component>
+        <anvil-component type="Label" name="sealed_when" prop:role='["smx-lead"]'></anvil-component>
+        <p class="fine-print" data-t>Keep this link and come back then. Nobody can open it before that.</p>
+      </section>
       <anvil-component type="Label" name="note" prop:role='["msg-note"]' prop:visible="false"></anvil-component>
       <div class="ui-card sb-redeem-code" anvil:name="code_part">
         <label class="ui-field"><span data-t>The code on your card</span><anvil-component type="TextBox" name="code_box" prop:placeholder="ABCD-EFGH-JKLM"></anvil-component></label>

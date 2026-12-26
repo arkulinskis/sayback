@@ -1,0 +1,72 @@
+---
+custom_component: true
+events:
+- name: changed
+  parameters:
+  - name: key
+  - name: value
+help_text: |-
+  "I have 22 minutes": the trip's length and, with full, time to answer, speed, passenger mode and the car's buttons.
+  Saves to the browser (client_code/prefs.py) and raises changed(key, value).
+properties:
+- default_value: true
+  description: Also show time to answer, speed, passenger mode and the car's buttons
+  name: full
+  type: boolean
+toolbox_item:
+  group: Spoken Miles
+  title: Before you drive
+---
+<div class="smt">
+  <div class="smt-row smt-min">
+    <label class="smt-label" for="smt-minutes" data-t>I have this many minutes</label>
+    <div class="smt-count">
+      <button type="button" class="smt-round" data-step="-5" anvil:on-dom:click="self.step_click" aria-label="5 minutes less" data-ta="aria-label">−</button>
+      <input id="smt-minutes" class="smt-num" type="number" inputmode="numeric" min="5" max="90" step="1" anvil:dom-node="minutes">
+      <button type="button" class="smt-round" data-step="5" anvil:on-dom:click="self.step_click" aria-label="5 minutes more" data-ta="aria-label">+</button>
+      <button type="button" class="smt-round smt-mic" anvil:on-dom:click="self.mic_click" aria-label="Say how many minutes (understood on this device, nothing is sent)" data-ta="aria-label,title" title="Say how many minutes (understood on this device, nothing is sent)" anvil:name="mic"><i class="ic ic-mic"></i></button>
+    </div>
+    <div class="smt-chips" role="group" aria-label="How long is your trip?" data-ta="aria-label">
+      <button type="button" data-trip="15" anvil:on-dom:click="self.trip_click" data-t anvil:name="t_15">15 min</button>
+      <button type="button" data-trip="30" anvil:on-dom:click="self.trip_click" data-t anvil:name="t_30">30 min</button>
+      <button type="button" data-trip="0" anvil:on-dom:click="self.trip_click" data-t anvil:name="t_0">Whole lesson</button>
+    </div>
+    <anvil-component type="Label" name="hint" prop:role='["smt-hint"]'></anvil-component>
+  </div>
+  <div class="smt-more" anvil:name="more">
+    <div class="smt-row">
+      <span class="smt-label" data-t>Time to answer</span>
+      <div class="smt-chips" role="group" aria-label="Time to answer" data-ta="aria-label">
+        <button type="button" data-think="-2" anvil:on-dom:click="self.think_click" data-t anvil:name="k_less">Shorter</button>
+        <button type="button" data-think="0" anvil:on-dom:click="self.think_click" data-t anvil:name="k_0">Normal</button>
+        <button type="button" data-think="2" anvil:on-dom:click="self.think_click" data-t anvil:name="k_2">+2 s</button>
+        <button type="button" data-think="4" anvil:on-dom:click="self.think_click" data-t anvil:name="k_4">+4 s</button>
+        <button type="button" data-think="6" anvil:on-dom:click="self.think_click" data-t anvil:name="k_6">+6 s</button>
+      </div>
+    </div>
+    <div class="smt-row">
+      <span class="smt-label" data-t>Speed of the voices</span>
+      <div class="smt-count">
+        <button type="button" class="smt-round" data-step="-1" anvil:on-dom:click="self.speed_click" aria-label="Slower" data-ta="aria-label">−</button>
+        <anvil-component type="Label" name="speed_label" prop:role='["smt-speed"]'></anvil-component>
+        <button type="button" class="smt-round" data-step="1" anvil:on-dom:click="self.speed_click" aria-label="Faster" data-ta="aria-label">+</button>
+      </div>
+    </div>
+    <div class="smt-row">
+      <span class="smt-label" data-t>Who is in the car?</span>
+      <div class="smt-chips" role="group" aria-label="Who is in the car?" data-ta="aria-label">
+        <button type="button" data-pass="1" anvil:on-dom:click="self.pass_click" data-t anvil:name="p_one">Just me</button>
+        <button type="button" data-pass="2" anvil:on-dom:click="self.pass_click" data-t anvil:name="p_two">Two of us, taking turns</button>
+      </div>
+    </div>
+    <div class="smt-row">
+      <span class="smt-label" data-t>The car's next and back buttons</span>
+      <div class="smt-chips" role="group" aria-label="The car's next and back buttons" data-ta="aria-label">
+        <button type="button" data-wheel="phrase" anvil:on-dom:click="self.wheel_click" data-t anvil:name="w_phrase">One phrase</button>
+        <button type="button" data-wheel="ten" anvil:on-dom:click="self.wheel_click" data-t anvil:name="w_ten">10 seconds</button>
+        <button type="button" data-wheel="lesson" anvil:on-dom:click="self.wheel_click" data-t anvil:name="w_lesson">Whole lesson</button>
+      </div>
+    </div>
+    <p class="smt-safe"><i class="ic ic-shield"></i><span data-t>Set this while you're parked. You are responsible for driving safely: if the road needs you, just listen, or pause.</span></p>
+  </div>
+</div>

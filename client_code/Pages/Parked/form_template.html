@@ -1,0 +1,47 @@
+<anvil-form layout="Spoken_Miles.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap smx-page smx-parked">
+      <a href="#home" class="sb-back"><i class="ic ic-back"></i><span data-t>Library</span></a>
+      <anvil-component type="Label" name="heading" prop:role='["page-title"]' prop:text="Parked review"></anvil-component>
+      <section class="smx-gate" anvil:name="gate_part">
+        <anvil-component type="Label" name="gate_text" prop:role='["smx-lead"]'></anvil-component>
+        <div class="ui-row"><anvil-component type="Button" name="parked_button" prop:text="I'm parked, start" prop:role='["btn","btn-primary","btn-lg","ic-check"]'></anvil-component></div>
+        <p class="fine-print" data-t>We take your word for it: your location is never asked for or used.</p>
+      </section>
+      <section class="smx-empty" anvil:name="empty_part">
+        <p class="smx-lead" data-t>Nothing to go over yet.</p>
+        <p data-t>In a lesson, press Save this phrase, or Again. In the car, the back button on your steering wheel does the same as Again. The phrases then wait for you here.</p>
+        <a href="#home" class="ui-btn primary"><span data-t>Back to the library</span></a>
+      </section>
+      <section class="smx-review-part" anvil:name="review_part">
+        <div class="smx-review-main">
+          <anvil-component type="Label" name="sum_line" prop:role='["fine-print"]'></anvil-component>
+          <anvil-component type="Label" name="no_audio" prop:role='["msg-note"]' prop:visible="false" prop:text="The audio of these lessons is not connected yet, so you can only read them."></anvil-component>
+          <div class="smp" anvil:dom-node="stage"></div>
+          <div class="smx-answers">
+            <anvil-component type="Button" name="known_button" prop:text="Got it" prop:role='["btn","btn-primary","btn-lg","ic-check"]'></anvil-component>
+            <anvil-component type="Button" name="keep_button" prop:text="Keep it" prop:role='["btn","btn-lg","ic-star"]'></anvil-component>
+            <anvil-component type="Button" name="again_button" prop:text="Hear it again" prop:role='["btn","btn-lg","ic-refresh"]'></anvil-component>
+          </div>
+        </div>
+        <aside class="smx-review-side">
+          <anvil-component type="Label" name="from_line" prop:role='["smx-from"]'></anvil-component>
+          <anvil-component type="Button" name="wrong_button" prop:text="Something is wrong with this line" prop:role='["btn","btn-ghost","ic-flag"]'></anvil-component>
+          <div class="smx-report" anvil:name="report_part">
+            <label class="ui-field"><span data-t>What sounded wrong?</span><anvil-component type="TextArea" name="report_box" prop:placeholder="The ending is cut off"></anvil-component></label>
+            <p class="fine-print" data-t>We already know the lesson and the second. Only your words are sent, never a recording of your voice.</p>
+            <anvil-component type="Button" name="report_send" prop:text="Send it" prop:role='["btn","btn-primary"]'></anvil-component>
+          </div>
+        </aside>
+      </section>
+      <section class="smx-done" anvil:name="done_part">
+        <p class="smx-lead" data-t>That's the list. Drive on when you're ready.</p>
+        <div class="ui-row"><anvil-component type="Button" name="more_button" prop:text="Go over the rest" prop:role='["btn","ic-refresh"]'></anvil-component><a href="#home" class="ui-btn primary"><span data-t>Back to the library</span></a></div>
+      </section>
+      <section class="smx-reports" anvil:name="reports_part">
+        <h2 data-t>Lines you told us about</h2>
+        <anvil-component type="RepeatingPanel" name="reports" prop:item_template="Spoken_Miles.Items.ReportRow" prop:role='["smx-rows"]'></anvil-component>
+      </section>
+    </div>
+  </anvil-block>
+</anvil-form>

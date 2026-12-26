@@ -27,6 +27,12 @@ PAGES = {
     "buy": (None, "Get the course", "Consigue el curso"),
     "thanks": ("user", "Thank you", "Gracias"),
     "profile": ("user", "Your account", "Tu cuenta"),
+    "parked": ("user", "Parked review", "Repaso con el carro parado"),
+    "miles": ("user", "Your mile log", "Tu registro de millas"),
+    "car": (None, "Set up in your car", "Prepáralo en tu carro"),
+    "together": (None, "Two people, one lesson", "Dos personas, una lección"),
+    "trip": (None, "Trip pack", "Paquete de viaje"),
+    "quebec": (None, "Québec French", "Francés de Quebec"),
     "admin": ("admin", "Admin", "Admin"),
 }
 NAV = [("home", "Library", "headphones"), ("downloads", "Offline", "download"), ("buy", "Courses", "cart")]
@@ -72,6 +78,24 @@ def _form(name):
     if name == "profile":
         from .Pages.Profile import Profile
         return Profile
+    if name == "parked":
+        from .Pages.Parked import Parked
+        return Parked
+    if name == "miles":
+        from .Pages.Miles import Miles
+        return Miles
+    if name == "car":
+        from .Pages.CarSetup import CarSetup
+        return CarSetup
+    if name == "together":
+        from .Pages.Together import Together
+        return Together
+    if name == "trip":
+        from .Pages.TripPack import TripPack
+        return TripPack
+    if name == "quebec":
+        from .Pages.Quebec import Quebec
+        return Quebec
     from .Pages.Admin import Admin
     return Admin
 

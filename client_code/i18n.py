@@ -27,6 +27,13 @@ def t(text):
     return window.SB.t(text)
 
 
+def texts(form, *names):
+    """Labels, Buttons and CheckBoxes whose English sits in the template as prop:text: translate them in place."""
+    for n in names:
+        c = getattr(form, n)
+        c.text = t(c.text)
+
+
 def pick(pair):
     """A {"en": ..., "es": ...} dict (lesson titles, situations) in the page language."""
     if not isinstance(pair, dict):

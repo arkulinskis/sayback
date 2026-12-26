@@ -5,7 +5,7 @@ from anvil.js import window
 from ._anvil_designer import AdminTemplate
 from ... import courses, state
 
-TABS = ["overview", "sales", "customers", "ads", "gifts", "waitlist", "shop", "feedback", "users", "demo"]
+TABS = ["overview", "sales", "customers", "ads", "gifts", "waitlist", "shop", "trip", "teachers", "reports", "feedback", "users", "demo"]
 KIND_NAMES = {"complete": "Levels 1-5"}
 
 
@@ -35,15 +35,19 @@ class Admin(AdminTemplate):
         self._filter = "new"
         parts = {"overview": self.overview_part, "sales": self.sales_part, "waitlist": self.waitlist_part,
                  "shop": self.shop_part, "feedback": self.feedback_part, "users": self.users_part, "demo": self.demo_part,
-                 "customers": self.customers_part, "ads": self.ads_part, "gifts": self.gifts_part}
+                 "customers": self.customers_part, "ads": self.ads_part, "gifts": self.gifts_part,
+                 "trip": self.trip_part, "teachers": self.teachers_part, "reports": self.reports_part}
         tabs = {"overview": self.tab_overview, "sales": self.tab_sales, "waitlist": self.tab_waitlist, "shop": self.tab_shop,
                 "feedback": self.tab_feedback, "users": self.tab_users, "demo": self.tab_demo,
-                "customers": self.tab_customers, "ads": self.tab_ads, "gifts": self.tab_gifts}
+                "customers": self.tab_customers, "ads": self.tab_ads, "gifts": self.tab_gifts,
+                "trip": self.tab_trip, "teachers": self.tab_teachers, "reports": self.tab_reports}
         for name in TABS:
             parts[name].visible = name == self.tab
             tabs[name].classes["on"] = name == self.tab
         self.feedback_panel.add_event_handler("x-changed", self._feedback_changed)
         self.wait_panel.add_event_handler("x-changed", self._waitlist_changed)
+        for panel, again in ((self.trip_panel, self._trip), (self.te_panel, self._teachers), (self.reports_panel, self._reports)):
+            panel.add_event_handler("x-changed", lambda again=again, **e: again())
         getattr(self, "_" + self.tab)()
 
     # ---- overview
@@ -123,6 +127,7 @@ class Admin(AdminTemplate):
         self.price_level1.text = st["prices"]["level"]
         self.price_complete.text = st["prices"]["complete"]
         self.price_bundle.text = st["prices"].get("bundle", "")
+        self.price_trip.text = st["prices"].get("trip", "")
         self.currency.text, self.currency_code.text = st["currency"], st["currency_code"]
         self.guarantee_days.text, self.free_lessons.text = st["guarantee_days"], s["free_lessons"]
         self.links_panel.items = s["products"]
@@ -143,7 +148,7 @@ class Admin(AdminTemplate):
         for row in self.links_panel.get_components():
             links[getattr(row, "item")["product"]] = (getattr(row, "link_box").text or "").strip()
         data = {"prices": {"level": self.price_level1.text, "complete": self.price_complete.text,
-                           "bundle": self.price_bundle.text},
+                           "bundle": self.price_bundle.text, "trip": self.price_trip.text},
                 "links": links,
                 "currency": self.currency.text, "currency_code": self.currency_code.text,
                 "guarantee_days": self.guarantee_days.text, "free_lessons": self.free_lessons.text,
@@ -228,6 +233,45 @@ class Admin(AdminTemplate):
             self.gift_made.visible = True
             self.gift_note.text = ""
             self._gifts()
+
+    # ---- trip pack
+    def _trip(self):
+        d = state.call("admin_trip")
+        self.trip_panel.items = [dict(x, audio=d["audio"]) for x in d["courses"]]
+
+    @handle("trip_file", "change")
+    def trip_file_change(self, file, **event_args):
+        if file is None:
+            return
+        r = state.call("admin_trip_import", file)
+        self.trip_file.clear()
+        if r:
+            state.toast("Imported %s." % state.plural(r["count"], "lesson"), "ok")
+            self._trip()
+
+    # ---- teachers
+    def _teachers(self):
+        self.te_course.items = [(courses.COURSES[c]["name"], c) for c in courses.ORDER]
+        self.te_level.items = [("Level %d" % n, n) for n in courses.ALL_LEVELS] + [("Trip pack", 0)]
+        for box, name in ((self.te_course, "Course"), (self.te_level, "Level")):
+            state.set_control_attr(box, "aria-label", name)
+        self.te_panel.items = state.call("admin_teachers")["teachers"]
+
+    @handle("te_add", "click")
+    def te_add_click(self, **event_args):
+        r = state.call("admin_teacher_add", self.te_course.selected_value, self.te_level.selected_value, self.te_name.text or "",
+                       self.te_about.text or "", str(self.dom_nodes["te_date"].value or ""), bool(self.te_agreed.checked))
+        if r:
+            self.te_name.text = self.te_about.text = ""
+            self.te_agreed.checked = False
+            self._teachers()
+
+    # ---- line reports
+    def _reports(self):
+        rows = state.call("admin_reports")["reports"]
+        self.reports_panel.items = rows
+        self.reports_line.text = ("%s, %d still open" % (state.plural(len(rows), "report"), len([r for r in rows if r["report"] == "open"]))
+                                  if rows else "Nobody has reported a line yet. Listeners do it on the parked review page.")
 
     # ---- feedback
     def _feedback(self):

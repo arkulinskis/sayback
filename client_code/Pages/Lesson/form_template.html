@@ -7,32 +7,22 @@
         <anvil-component type="Label" name="meta" prop:role='["sb-lesson-meta"]'></anvil-component>
         <div class="sb-chips">
           <span class="sb-chip"><i class="ic ic-map"></i><anvil-component type="Label" name="situation" prop:role='["sb-chip-text"]'></anvil-component></span>
-          <span class="sb-chip"><i class="ic ic-heart"></i><anvil-component type="Label" name="emotion" prop:role='["sb-chip-text"]'></anvil-component></span>
+          <span class="sb-chip" anvil:name="emotion_chip"><i class="ic ic-heart"></i><anvil-component type="Label" name="emotion" prop:role='["sb-chip-text"]'></anvil-component></span>
         </div>
+        <anvil-component type="Label" name="teacher_line" prop:role='["fine-print","smx-teacher"]' prop:visible="false"></anvil-component>
       </header>
     
       <section class="ui-card sb-player-card" anvil:name="player_card">
+        <div class="smx-deck">
         <anvil-component type="Spoken_Miles.Components.Player" name="player"></anvil-component>
         <anvil-component type="Label" name="resume_note" prop:role='["fine-print","sb-resume-note"]' prop:visible="false"></anvil-component>
         <anvil-component type="Label" name="trip_note" prop:role='["sb-trip-note"]' prop:visible="false"></anvil-component>
-        <div class="sb-opts">
-          <div class="sb-opt">
-            <span data-t class="sb-opt-label">How long is your trip?</span>
-            <div role="group" aria-label="How long is your trip?" data-ta="aria-label" class="ui-seg sb-seg-dark">
-              <button type="button" data-trip="15" anvil:on-dom:click="self.trip_click" data-t anvil:name="trip_15">15 min</button>
-              <button type="button" data-trip="30" anvil:on-dom:click="self.trip_click" data-t anvil:name="trip_30">30 min</button>
-              <button type="button" data-trip="0" anvil:on-dom:click="self.trip_click" data-t anvil:name="trip_0">Whole lesson</button>
-            </div>
-          </div>
-          <div class="sb-opt">
-            <span data-t class="sb-opt-label">Thinking time</span>
-            <div role="group" aria-label="Thinking time" data-ta="aria-label" class="ui-seg sb-seg-dark">
-              <button type="button" data-think="0" anvil:on-dom:click="self.think_click" data-t anvil:name="think_0">Normal</button>
-              <button type="button" data-think="2" anvil:on-dom:click="self.think_click" data-t anvil:name="think_2">+2 s</button>
-              <button type="button" data-think="4" anvil:on-dom:click="self.think_click" data-t anvil:name="think_4">+4 s</button>
-            </div>
-          </div>
-          <anvil-component type="Label" name="opts_hint" prop:role='["sb-opts-hint"]'></anvil-component>
+        <p class="smx-review" anvil:name="review_note"><i class="ic ic-star"></i><a href="#parked"><span data-t>Your saved phrases are waiting. Go over them once you're parked.</span></a></p>
+        </div>
+        <div class="smx-setup">
+          <h2 data-t>Before you drive</h2>
+          <anvil-component type="Spoken_Miles.Components.TripSetup" name="setup" prop:full="true"></anvil-component>
+          <p class="smx-links"><a href="#car"><i class="ic ic-car"></i><span data-t>Set up in your car</span></a><a href="#together"><i class="ic ic-users"></i><span data-t>How passenger mode works</span></a></p>
         </div>
       </section>
       <section class="ui-card sb-locked" anvil:name="locked_card">
@@ -67,14 +57,14 @@
       <div class="sb-lesson-grid">
         <section class="sb-sheet">
           <div class="sb-sheet-head">
-            <h2 data-t>Today's new phrases</h2>
+            <anvil-component type="Label" name="sheet_title" prop:text="Today's new phrases" prop:role='["smx-h2"]'></anvil-component>
             <anvil-component type="Button" name="quiz_button" prop:text="Quiz yourself" prop:role='["btn","btn-sm","ic-eye"]'></anvil-component>
           </div>
           <anvil-component type="Label" name="sheet_note" prop:role='["fine-print"]'></anvil-component>
           <anvil-component type="RepeatingPanel" name="pairs_panel" prop:item_template="Spoken_Miles.Items.PairRow" prop:role='["sb-pairs"]'></anvil-component>
         </section>
         <aside class="sb-side">
-          <section class="ui-card sb-culture">
+          <section class="ui-card sb-culture" anvil:name="culture_card">
             <h3 data-t>Culture moment</h3>
             <anvil-component type="Label" name="culture" prop:role='["sb-culture-text"]'></anvil-component>
           </section>

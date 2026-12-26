@@ -25,6 +25,11 @@ EXTRA = [
     "If that email has an account, a reset link is on its way.", "Google sign-in was cancelled.",
     "Please enter a valid email address.", "Please choose a password of at least 8 characters.", "Please enter your password.",
     "Please tell us your name.",
+    "Tell us in a few words what sounded wrong.", "That's a lot of reports at once. Please try again in a while.",
+    "That phrase isn't on your list any more.", "Use numbers: how far, and how many minutes.",
+    "That's faster than a normal drive. Check the distance and the minutes.", "The trip pack isn't on sale yet.",
+    "This gift isn't open yet. Come back on the day it says.", "There's no voice message on this gift.", "This gift isn't open yet.",
+    "Too many tries. Please wait a little and try again.",
 ]
 
 
@@ -95,6 +100,11 @@ def python_keys(path):
     if "HEADINGS = {" in text:
         keys += re.findall(r'"([^"]+)"', text.split("HEADINGS = {", 1)[1].split("}", 1)[0])
         keys = [k for k in keys if k not in ("login", "signup", "reset")]
+    for names in re.findall(r'i18n\.texts\(self((?:,\s*"\w+")+)\)', text):       # prop:text in the same form's template
+        html_text = path.with_name("form_template.html").read_text(encoding="utf-8")
+        for n in re.findall(r'"(\w+)"', names):
+            m = re.search(r'<anvil-component [^>]*name="%s"[^>]*?prop:text="([^"]*)"' % n, html_text)
+            keys.append(m.group(1) if m else "NO prop:text FOR " + n)
     return [norm(k.replace('\\"', '"')) for k in keys]
 
 

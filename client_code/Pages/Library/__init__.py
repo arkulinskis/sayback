@@ -1,9 +1,10 @@
 from anvil import *
+import anvil.js
 import anvil.server
 from anvil.js import window
 
 from ._anvil_designer import LibraryTemplate
-from ... import i18n, router, state
+from ... import courses, i18n, prefs, router, state
 
 
 def today():
@@ -18,7 +19,6 @@ def fmt(sec):
 
 GOALS = (45, 90, 150, 225)
 DEFAULT_GOAL = 90
-TRIPS = (15, 30, 0)
 
 
 def stored_int(key, allowed, default):
@@ -30,12 +30,15 @@ def stored_int(key, allowed, default):
 
 
 class Library(LibraryTemplate):
-    """#home[/course[/level]]: the member's library. Up next (play / resume / car mode, trip length), the weekly goal
+    """#home[/course[/level]]: the member's library. Up next (play / resume / car mode, minutes of this trip) beside the
+    road: the level's 30 lessons in 3D, done ones behind the car (sb-road-3d.js); parked review, mile log, trip pack, the weekly goal
     ring (stolen minutes this week of 45/90/150/225), the streak with its weekly rest day, a 14-day chart, the five
     levels, the 30 lessons of the chosen level, and the offers for what isn't owned yet. One server call (library)."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
+        self._scene = None
+        self.d: dict = {}
         if state.OFFLINE["on"]:
             router.go("downloads")          # no connection: the saved lessons are on the Offline page
             return
@@ -48,6 +51,7 @@ class Library(LibraryTemplate):
         self._next(d)
         self._stats(d)
         self._levels(d)
+        self._shelf(d)
         state.heading(self.hello, 1)
 
     def _head(self, d):
@@ -88,16 +92,55 @@ class Library(LibraryTemplate):
         self.next_fill.style["transform"] = "scaleX(%.3f)" % min(1.0, pos / 2700.0)
         self.play_button.text = i18n.t("Resume at {t}").replace("{t}", fmt(pos)) if pos > 20 else i18n.t("Play lesson")
         self.car_button.text = i18n.t("Car mode")
-        self._show_trip()
+        state.set_attr(self.settings_link, "href", router.href("lesson", d["course"], n["code"]))
 
-    def _show_trip(self):
-        trip = stored_int("sb.trip", TRIPS, 0)
-        for v, el in ((15, self.trip_15), (30, self.trip_30), (0, self.trip_0)):
-            el.classes["on"] = v == trip
+    @handle("setup", "changed")
+    def setup_changed(self, key, value, **event_args):
+        self.setup.show()
 
-    def trip_click(self, event):
-        state.store_set("sb.trip", int(event.currentTarget.getAttribute("data-trip") or 0))
-        self._show_trip()
+    def _shelf(self, d):
+        trip = d.get("trip")
+        self.trip_link.visible = bool(trip)
+        if trip:
+            state.set_attr(self.trip_link, "href", router.href("trip", courses.COURSES[d["course"]]["slug"]))
+            self.trip_line.text = (i18n.t("{done} of {count} done").replace("{done}", str(trip["done"])).replace("{count}", str(trip["count"]))
+                                   if trip["owned"] else i18n.t("Six short lessons for a trip that starts soon"))
+        n = (state.call_quiet("marks_count") or {}).get("count") or 0
+        self.review_line.text = (i18n.t("{n} saved phrases waiting").replace("{n}", str(n)) if n else
+                                 i18n.t("Phrases you save while driving wait here"))
+
+    # ---- the road -------------------------------------------------------------------------------------------------
+    def _road(self, d):
+        """Signs = this level's lessons. The car stands at the next one to hear, as far as it was heard."""
+        rows = d["lessons"]
+        nxt = d["next"]
+        here = [i for i, x in enumerate(rows) if nxt and x["code"] == nxt["code"]]
+        done = len([x for x in rows if x["state"] == "done"])
+        at = here[0] + 0.5 + 0.9 * rows[here[0]]["pct"] / 100.0 if here else (len(rows) if done == len(rows) else done + 0.02)
+        info = [x for x in d["levels"] if x["level"] == d["level"]][0]
+        self.road_line.text = (i18n.t("Behind you: {done} lessons of Level {n}. Ahead: {left}.").replace("{done}", str(info["done"]))
+                               .replace("{n}", str(d["level"])).replace("{left}", str(info["count"] - info["done"])))
+        self.dom_nodes["still"].innerHTML = "<div>%s</div>" % "".join(
+            "<i class='%s'></i>" % ("on" if i in here else x["state"]) for i, x in enumerate(rows))
+        if not window.get("SB") or not window.SB.get("roadScene"):
+            return
+        stops = [{"at": i + 0.5, "n": x["n"], "text": "", "state": x["state"] if x["state"] in ("done", "locked") else ""}
+                 for i, x in enumerate(rows)]
+        self._scene = window.SB.roadScene(self.dom_nodes["road"], {
+            "length": len(rows), "stops": stops, "gaps": [], "at": at,
+            "onPick": anvil.js.report_exceptions(lambda i: router.go("lesson", d["course"], rows[int(i)]["code"]))})
+        if self._scene is not None:
+            self._scene.drive(at, here[0] if here else None, False)
+
+    @handle("", "show")
+    def form_show(self, **event_args):
+        if self.d and self._scene is None:
+            self._road(self.d)
+
+    def leave(self):
+        if self._scene is not None:
+            self._scene.dispose()
+            self._scene = None
 
     def _stats(self, d):
         s = d["stats"]
@@ -160,6 +203,12 @@ class Library(LibraryTemplate):
         else:
             self.level_note.text = i18n.t("Locked. Lesson titles are here so you can see what's coming.")
         self.lessons_panel.items = d["lessons"]
+        checked = [t for t in d.get("teachers") or [] if t["level"] == lv]
+        self.teacher_line.visible = bool(checked)
+        if checked:
+            t = checked[0]
+            self.teacher_line.text = (i18n.t("Every line of this level checked by {name}").replace("{name}", t["name"])
+                                      + (", " + t["about"] if t["about"] else "") + " (" + state.month_year(t["checked_on"]) + ")")
         shop = d["shop"]
         offers = [dict(p, currency=shop["currency"], course=d["course"], best=p["kind"] == "complete")
                   for p in shop["products"] if not p["owned"]]

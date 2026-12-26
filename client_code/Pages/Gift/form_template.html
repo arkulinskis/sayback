@@ -39,7 +39,7 @@
             <anvil-component type="RepeatingPanel" name="offers" prop:item_template="Spoken_Miles.Items.ProductCard" prop:role='["sb-plans-panel"]'></anvil-component>
             <ol class="sb-gift-steps">
               <li><b>1</b><span><strong>Pay once.</strong> Secure checkout by Stripe. You make a free account so you can manage the gift.</span></li>
-              <li><b>2</b><span><strong>Make it theirs.</strong> Add their name and a short message.</span></li>
+              <li><b>2</b><span><strong>Make it theirs.</strong> Add their name, a short message, your voice if you like, and the day it opens.</span></li>
               <li><b>3</b><span><strong>Print it or send it.</strong> A card for the glovebox, or a link by text or email.</span></li>
               <li><b>4</b><span><strong>They open it.</strong> A free account, one tap, and every lesson is theirs for life.</span></li>
             </ol>
@@ -60,6 +60,7 @@
               <details><summary>Does he need to be good with apps?</summary><p>No. He opens the link (or types the code from the card), makes an account with his email, and presses play. In the car there's one big button. Lessons can also be downloaded as plain MP3s for a USB stick or CarPlay.</p></details>
               <details><summary>What if they already have a lesson or two?</summary><p>No problem. The gift adds to whatever is in their library, and their progress carries on.</p></details>
               <details><summary>Can they get a refund or swap the language?</summary><p>Before it's opened, write to us and we'll swap the language or refund you. After it's opened, the usual "Speak or it's free" guarantee applies for 30 days.</p></details>
+              <details><summary>Can I buy it now and have it open on his birthday?</summary><p>Yes. Pick the day and time on the gift card page. The link you send only says that a gift is waiting until then. We never email the person you give it to: you send the link.</p></details>
               <details><summary>Does the gift expire?</summary><p>No. Give it now for a birthday months away; it waits until they open it.</p></details>
             </div>
           </div>
@@ -93,6 +94,31 @@
             <anvil-component type="Button" name="copy_button" prop:text="Copy the link" prop:role='["btn","ic-copy"]'></anvil-component>
           </div>
           <p class="sb-fine">The link and the code work once. Keep the card somewhere safe until you hand it over.</p>
+        </div>
+        <div class="smx-two smx-gift-more" anvil:name="more_part">
+          <section>
+            <h2>Open it on the day</h2>
+            <p>Send the link now if you like. Until the moment you pick, it only says that a gift is waiting and when it opens.</p>
+            <div class="smx-fields">
+              <label class="ui-field"><span>Opens on</span><input type="datetime-local" class="smx-input" anvil:dom-node="when"></label>
+              <anvil-component type="Button" name="date_button" prop:text="Set the day" prop:role='["btn","btn-primary"]'></anvil-component>
+            </div>
+            <div class="smx-chips"><anvil-component type="Button" name="quick_xmas" prop:text="Christmas morning" prop:role='["btn","btn-sm"]'></anvil-component><anvil-component type="Button" name="quick_dad" prop:text="Father's Day" prop:role='["btn","btn-sm"]'></anvil-component><anvil-component type="Button" name="quick_now" prop:text="Open right away" prop:role='["btn","btn-sm","btn-ghost"]'></anvil-component></div>
+            <anvil-component type="Label" name="date_line" prop:role='["smx-note"]'></anvil-component>
+            <p class="fine-print">We don't email them. You send the link yourself, whenever you want.</p>
+          </section>
+          <section>
+            <h2>Say it in your own voice</h2>
+            <p>Record up to a minute. Only someone with this gift's link can play it, and only once the gift may be opened.</p>
+            <div class="ui-row">
+              <anvil-component type="Button" name="rec_button" prop:text="Record" prop:role='["btn","btn-primary","ic-mic"]'></anvil-component>
+              <anvil-component type="Button" name="voice_delete" prop:text="Delete the message" prop:role='["btn","btn-ghost","ic-trash"]' prop:visible="false"></anvil-component>
+            </div>
+            <anvil-component type="Label" name="rec_line" prop:role='["smx-note"]'></anvil-component>
+            <audio controls class="smx-audio" anvil:dom-node="player" aria-label="Your voice message"></audio>
+            <div class="ui-row"><anvil-component type="Button" name="rec_keep" prop:text="Put it on the gift" prop:role='["btn","btn-primary"]' prop:visible="false"></anvil-component></div>
+            <p class="fine-print">You can delete it here at any time. We delete it for good 90 days after the gift opens (or after you record it, if there is no date).</p>
+          </section>
         </div>
       </div>
     </div>

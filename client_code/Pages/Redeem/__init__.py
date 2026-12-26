@@ -1,6 +1,7 @@
 from anvil import *
 import anvil.js
 import anvil.server
+from anvil.js import window
 
 from ._anvil_designer import RedeemTemplate
 from ... import i18n, router, state
@@ -13,8 +14,9 @@ class Redeem(RedeemTemplate):
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         state.heading(self.heading, 1)
+        i18n.texts(self, "heading", "look_button", "open_button", "voice_button")
         self.code = (args[0] if args else "").strip()
-        self.card.visible = self.act_part.visible = False
+        self.card.visible = self.act_part.visible = self.sealed_part.visible = self.voice_part.visible = False
         if self.code:
             self.code_part.visible = False
             self._look(self.code)
@@ -34,7 +36,12 @@ class Redeem(RedeemTemplate):
         g: dict = dict(r["gift"])
         self.code = g["code"]
         self.code_part.visible = False
+        if g["sealed"] and "label" not in g:
+            self._sealed(g)
+            return
         self.card.visible = True
+        self.voice_part.visible = g["voice"]
+        self.dom_nodes["player"].style.display = "none"
         self.gc_to.text = (i18n.t("For {name}").replace("{name}", g["to_name"])) if g["to_name"] else i18n.t("For you")
         self.gc_what.text = g["label"]
         self.gc_msg.text = ("“%s”" % g["message"]) if g["message"] else ""
@@ -53,6 +60,27 @@ class Redeem(RedeemTemplate):
         here = router.href("redeem", self.code)
         if not me:
             router.remember_after(here)
+
+    def _sealed(self, g):
+        """Before its day the server only tells who it is for and when it opens. Shown in the giver's time zone and here."""
+        self.sealed_part.visible = True
+        self.facts.visible = False
+        self.sealed_title.text = i18n.t("A gift is waiting for {name}").replace("{name}", g["to_name"]) if g["to_name"] else i18n.t("A gift is waiting for you")
+        when = window.Date(g["opens_at"])
+        opts = {"weekday": "long", "day": "numeric", "month": "long", "year": "numeric", "hour": "numeric", "minute": "2-digit"}
+        here = str(window.Intl.DateTimeFormat().resolvedOptions().timeZone or "")
+        self.sealed_when.text = (i18n.t("It opens on {when}, your time ({tz}).")
+                                 .replace("{when}", str(when.toLocaleString("es" if i18n.lang() == "es" else "en-CA", opts))).replace("{tz}", here))
+
+    @handle("voice_button", "click")
+    def voice_button_click(self, **event_args):
+        r = state.call("gift_voice", self.code)
+        if r:
+            player = self.dom_nodes["player"]
+            player.src = window.SB.voice(r["data"], r["kind"])
+            player.style.display = ""
+            self.voice_button.visible = False
+            player.play()
 
     def _say(self, text):
         self.note.text = text

@@ -4,36 +4,17 @@ import anvil.server
 from anvil.js import window
 
 from ._anvil_designer import LessonTemplate
-from ... import courses, i18n, router, state
+from ... import courses, i18n, prefs, router, state
 from ..Library import today, fmt
 
 PLAYER_LABELS = ["Play", "Pause", "Back 10 seconds", "Forward 10 seconds", "Position in the lesson", "Intro", "Part {n} of 3",
-                 "Pep talk", "Wrap-up", "Car mode", "Exit car mode", "Speed", "Tap anywhere big to play or pause. Eyes on the road.",
-                 "Your turn: say it out loud", "Part {n} next"]
+                 "Pep talk", "Wrap-up", "Car mode", "Exit car mode", "Speed", "Eyes on the road. You are responsible for driving safely.",
+                 "Your turn: say it out loud", "Part {n} next", "Again", "Next", "Save this phrase", "Saved for later",
+                 "Say it after the voice", "Driver answers", "Passenger answers", "Say it together", "Trip done"]
 KEYS = ["play", "pause", "back", "fwd", "position", "intro", "part", "pep", "outro", "car", "exit", "speed", "carHint",
-        "turn", "partNext"]
-TRIPS = (15, 30, 0)          # minutes; 0 = the whole lesson
-THINKS = (0, 2, 4)           # extra seconds after each prompt
+        "turn", "partNext", "again", "nextPhrase", "save", "saved", "repeat", "driver", "passenger", "both", "stopped"]
 LINK_MAX_AGE = 5 * 3600 * 1000   # ms: signed audio links last 6 h, so after 5 h a returning tab gets a fresh one
 QUEUED_MAX = 600             # seconds of listening one save may carry from earlier failed saves (server cap)
-
-
-def trip_pref():
-    v = state.store_get("sb.trip", 0)
-    try:
-        v = int(v or 0)
-    except (TypeError, ValueError):
-        v = 0
-    return v if v in TRIPS else 0
-
-
-def think_pref():
-    v = state.store_get("sb.think", 0)
-    try:
-        v = int(v or 0)
-    except (TypeError, ValueError):
-        v = 0
-    return v if v in THINKS else 0
 
 
 def now_ms():
@@ -42,7 +23,7 @@ def now_ms():
 
 class Lesson(LessonTemplate):
     """#lesson/<course>/<code>[/play|/car]: one 45-minute lesson. The player (signed link from get_lesson, saved
-    position, chapter marks, car mode, trip length, thinking time), the situation and feeling, today's 20 new phrases
+    position, chapter marks, car mode), Components/TripSetup (minutes, time to answer, speed, passenger mode, car buttons), the situation and feeling, today's 20 new phrases
     (with a quiz mode), the culture moment, downloads, mark as done, previous / next. Locked lessons show the first 3
     phrases and the offer.
     Never lose your place: every save is mirrored to the browser (sb.pos.<course>.<code> = [position, ms, unsent]);
@@ -100,6 +81,7 @@ class Lesson(LessonTemplate):
                 "marks": list(m["marks"]), "locked": "", "free": False, "pairs": [list(x) for x in m["pairs"]],
                 "pair_count": m["pair_count"], "url": url, "download": None, "transcript": None, "audio": True,
                 "position": 0, "done": False, "updated": 0, "cues": m["cues"] or "",
+                "line": m.get("line") or "", "seconds": m.get("seconds") or 2700, "pack": m["code"].startswith("T-"), "teachers": [],
                 "prev": brief(m["prev"]), "next": brief(m["next"]), "shop": None}
 
     # ---- where you were -------------------------------------------------------------------------------------------
@@ -124,9 +106,12 @@ class Lesson(LessonTemplate):
         return start
 
     def _fill(self, d):
+        self.review_note.visible = False
+        self.sheet_title.text = i18n.t("Today's new phrases")
+        state.heading(self.sheet_title, 2)
         self.title.text = i18n.pick(d["title"])
         state.heading(self.title, 1)
-        self.meta.text = "%s · %s · %s" % (d["name"], i18n.t("Level {n}").replace("{n}", str(d["level"])),
+        self.meta.text = "%s · %s · %s" % (d["name"], i18n.pick(d["level_name"]) if d.get("pack") else i18n.t("Level {n}").replace("{n}", str(d["level"])),
                                            i18n.t("Lesson {n}").replace("{n}", str(d["n"])))
         self.situation.text = i18n.pick(d["situation"])
         self.emotion.text = i18n.pick(d["emotion"])
@@ -134,6 +119,7 @@ class Lesson(LessonTemplate):
         state.set_attr(self.culture, "lang", courses.COURSES.get(d["course"], courses.COURSES["en-es"])["learner"])
         state.set_attr(self.back_link, "href", router.href("home", d["course"], d["level"]))
         state.set_attr(self.lib_link, "href", router.href("home", d["course"], d["level"]))
+        self._teacher(d)
         locked = d["locked"]
         want = courses.product_for(d["course"], "level", d["level"]) if str(locked).startswith("level") else ""
         state.set_attr(self.unlock_link, "href", router.href("buy", d["course"], want) if want else router.href("buy", d["course"]))
@@ -151,9 +137,12 @@ class Lesson(LessonTemplate):
             labels = {k: i18n.t(v) for k, v in zip(KEYS, PLAYER_LABELS)}
             start = self._start_position(d)
             self.player.load(d["url"], start, self.title.text, "%s · %s" % (d["name"], self.meta.text.split(" · ", 1)[1]),
-                             d["marks"], labels, trip_pref(), think_pref(), d.get("cues") or "")
+                             d["marks"], labels, prefs.CARRY["minutes"] or prefs.trip(), prefs.think(), d.get("cues") or "",
+                             d.get("line") or "", d.get("seconds") or 2700)
+            prefs.CARRY["minutes"] = 0.0
             self._resume_note(start, d["marks"])
-            self._show_opts()
+            self.setup.show(old=not d.get("line"))
+            self._send_marks()
             self._vis = anvil.js.report_exceptions(self._on_visible)
             window.document.addEventListener("visibilitychange", self._vis)
         self._done_button(d["done"])
@@ -171,6 +160,18 @@ class Lesson(LessonTemplate):
         self.next_button.visible = bool(d["next"])
         self.quiz_button.text = i18n.t("Quiz yourself")
         self.next_button.text = i18n.t("Next lesson")
+        self.culture_card.visible = bool(d["culture"])
+        self.emotion_chip.visible = bool(self.emotion.text)
+        if d.get("pack"):
+            count = str(d["pair_count"])
+            self.sheet_title.text = i18n.t("The {n} phrases of this lesson").replace("{n}", count)
+            for link in (self.back_link, self.lib_link):
+                state.set_attr(link, "href", router.href("trip", courses.COURSES[d["course"]]["slug"]))
+            if locked:
+                self.locked_title.text = i18n.t("This lesson is part of the trip pack")
+                self.locked_text.text = i18n.t("Here's a taste: its first 3 phrases. The pack is one payment, and yours to keep.")
+                self.sheet_note.text = ""
+                state.set_attr(self.unlock_link, "href", router.href("trip", courses.COURSES[d["course"]]["slug"]))
 
     def _links(self, d):
         state.set_attr(self.dl_mp3, "href", d["download"])
@@ -187,37 +188,20 @@ class Lesson(LessonTemplate):
             self.resume_note.text = i18n.t("Picking up where you stopped, at {t}.").replace("{t}", fmt(start))
         self.resume_note.visible = True
 
-    # ---- trip length + thinking time ------------------------------------------------------------------------------
-    def _show_opts(self):
-        trip, think = trip_pref(), think_pref()
-        for v, el in ((15, self.trip_15), (30, self.trip_30), (0, self.trip_0)):
-            el.classes["on"] = v == trip
-        for v, el in ((0, self.think_0), (2, self.think_2), (4, self.think_4)):
-            el.classes["on"] = v == think
-        hints = {15: "Stops at the next pep talk, about 15 minutes in, so the trip ends on a clean break.",
-                 30: "Plays through one pep talk and stops at the next, about 30 minutes in.",
-                 0: "Plays the whole 45 minutes."}
-        text = i18n.t(hints[trip])
-        if think:
-            text += " " + i18n.t("After each question the audio waits {n} more seconds for you while the ring fills.").replace("{n}", str(think))
-        self.opts_hint.text = text
-
-    def trip_click(self, event):
-        v = int(event.currentTarget.getAttribute("data-trip") or 0)
-        state.store_set("sb.trip", v)
-        self.player.set_trip(v)
+    # ---- before you drive (Components/TripSetup) --------------------------------------------------------------------
+    @handle("setup", "changed")
+    def setup_changed(self, key, value, **event_args):
+        self.player.set_pref(key, value)
+        self.setup.show(old=not self.d.get("line"))
         self.trip_note.visible = False
-        self._show_opts()
-
-    def think_click(self, event):
-        v = int(event.currentTarget.getAttribute("data-think") or 0)
-        state.store_set("sb.think", v)
-        self.player.set_think(v)
-        self._show_opts()
 
     @handle("player", "stopped")
     def player_stopped(self, part, **event_args):
         self.resume_note.visible = False
+        if not part:
+            self.trip_note.text = i18n.t("Trip done. You stopped between two phrases: press play and the lesson goes on from here.")
+            self.trip_note.visible = True
+            return
         self.trip_note.text = i18n.t("Trip done, at a clean break. Part {n} of 3 is next and opens with a pep talk.").replace("{n}", str(part))
         self.trip_note.visible = True
 
@@ -247,8 +231,44 @@ class Lesson(LessonTemplate):
             self._finished()
 
     @handle("player", "ended")
-    def player_ended(self, **event_args):
+    def player_ended(self, left=0, **event_args):
         self._finished()
+        nxt = self.d["next"] if self.d else None
+        if left >= 4 and nxt and not nxt["locked"]:          # minutes left in the trip: the next lesson starts by itself
+            car = self.player.in_car()
+            prefs.CARRY["minutes"] = left
+            router.go("lesson", self.course, nxt["code"], "car" if car else "play")
+
+    # ---- phrases to come back to ----------------------------------------------------------------------------------
+    @handle("player", "marked")
+    def player_marked(self, second, kind, **event_args):
+        """One press while driving: only the second and the kind are kept. They wait in the browser until they are sent."""
+        queue = [dict(x) for x in (state.store_get("sb.marks", []) or [])]
+        queue.append({"course": self.course, "code": self.code, "t": round(second, 1), "kind": kind})
+        state.store_set("sb.marks", queue[-200:])
+        self._send_marks()
+
+    def _send_marks(self):
+        queue = [dict(x) for x in (state.store_get("sb.marks", []) or [])]
+        if not queue:
+            return
+        try:
+            r = anvil.server.call_s("save_marks", queue[:60])
+        except Exception:
+            return                                   # no signal: they go with the next one
+        if isinstance(r, dict) and r.get("ok"):
+            rest = [dict(x) for x in (state.store_get("sb.marks", []) or [])][len(queue[:60]):]
+            state.store_set("sb.marks", rest)
+            self.review_note.visible = True
+
+    def _teacher(self, d):
+        """Only a real person who checked this level and agreed to be named (Admin > Teachers). Nothing otherwise."""
+        rows = d.get("teachers") or []
+        self.teacher_line.visible = bool(rows)
+        if rows:
+            t = rows[0]
+            self.teacher_line.text = (i18n.t("Every line of this level checked by {name}").replace("{name}", t["name"])
+                                      + (", " + t["about"] if t["about"] else "") + " (" + state.month_year(t["checked_on"]) + ")")
 
     @handle("player", "failed")
     def player_failed(self, wanted=False, **event_args):

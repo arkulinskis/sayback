@@ -1,0 +1,24 @@
+<anvil-form layout="Spoken_Miles.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap smx-page smx-quebec">
+      <anvil-component type="Label" name="heading" prop:role='["page-title"]' prop:text="French the way Montréal says it"></anvil-component>
+      <p class="smx-lead" data-t>Our French course teaches the French of France. We're writing a separate one for Québec, with its own words, its own situations and a voice from Québec.</p>
+      <dl class="smx-words">
+        <div><dt lang="fr-CA">le dépanneur</dt><dd data-t>the corner shop</dd></div>
+        <div><dt lang="fr-CA">le déjeuner, le dîner, le souper</dt><dd data-t>breakfast, lunch and dinner</dd></div>
+        <div><dt lang="fr-CA">la fin de semaine</dt><dd data-t>the weekend</dd></div>
+        <div><dt lang="fr-CA">le stationnement</dt><dd data-t>the car park</dd></div>
+        <div><dt lang="fr-CA">un courriel</dt><dd data-t>an email</dd></div>
+      </dl>
+      <div class="smx-ask">
+        <div anvil:name="wait_ask">
+          <h2 data-t>Would you take it?</h2>
+          <p data-t>It has no date and no price yet, and there is nothing to buy. If you want it, leave your email and we write once, when there is a lesson to hear.</p>
+          <div class="smx-fields"><anvil-component type="TextBox" name="email_box" prop:type="email" prop:placeholder="you@example.com"></anvil-component><anvil-component type="Button" name="wait_button" prop:text="I'd take it" prop:role='["btn","btn-primary"]'></anvil-component></div>
+        </div>
+        <anvil-component type="Label" name="wait_done" prop:role='["msg-note"]' prop:visible="false" prop:text="Noted. We'll write once, when there is a lesson to hear."></anvil-component>
+      </div>
+      <p><a href="#learn/french" data-t>Hear the French of France course</a></p>
+    </div>
+  </anvil-block>
+</anvil-form>

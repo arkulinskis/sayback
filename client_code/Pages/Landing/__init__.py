@@ -67,6 +67,7 @@ class Landing(LandingTemplate):
         for code, el in (("en-es", self.sw_es), ("en-fr", self.sw_fr), ("en-it", self.sw_it)):
             el.classes["on"] = code == self.course
             state.set_attr(el, "aria-current", "page" if code == self.course else None)
+        self.qc_line.visible = self.course == "en-fr"
         self.bridge.visible = self.course == "en-es"
         state.set_attr(self.gift_link, "href", router.href("gift", self.course))
         window.document.title = "Speak %s on your drive · Spoken Miles" % v["lang"]

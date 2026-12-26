@@ -1,0 +1,30 @@
+<anvil-form layout="Spoken_Miles.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap smx-page smx-carpage">
+      <a href="#home" class="sb-back"><i class="ic ic-back"></i><span data-t>Library</span></a>
+      <anvil-component type="Label" name="heading" prop:role='["page-title"]' prop:text="Set up in your car"></anvil-component>
+      <p class="smx-lead" data-t>Five minutes, once, while you're parked. After that you press play and drive.</p>
+      <ol class="smx-steps">
+        <li><div><h2 data-t>Connect the sound</h2>
+          <p data-t>Bluetooth is the simple way: pair your phone with the car, choose Bluetooth or Phone as the source, and play a lesson. A cable or an aux lead works too. If your car has CarPlay or Android Auto, sound from the browser usually comes out of the car's speakers as well.</p></div></li>
+        <li><div><h2 data-t>Know what your car's screen will show</h2>
+          <p data-t>Spoken Miles runs in your phone's browser. It is not a CarPlay or Android Auto app, so you won't find its icon on the car's screen. Many cars show the lesson's title and work with their play, pause, next and back buttons; some don't. The test below tells you about yours.</p></div></li>
+        <li><div><h2 data-t>Try your car's buttons</h2>
+          <p data-t>Start the test, then press play, pause, next and back in the car. Each one that reaches the lesson lights up.</p>
+          <div class="ui-row"><anvil-component type="Button" name="test_button" prop:text="Start the test" prop:role='["btn","btn-primary","btn-lg","ic-play"]'></anvil-component></div>
+          <div class="smx-keys" anvil:name="test_part">
+            <span anvil:name="k_play"><i class="ic ic-check"></i><b data-t>Play</b></span><span anvil:name="k_pause"><i class="ic ic-check"></i><b data-t>Pause</b></span><span anvil:name="k_next"><i class="ic ic-check"></i><b data-t>Next</b></span><span anvil:name="k_prev"><i class="ic ic-check"></i><b data-t>Back</b></span>
+          </div>
+          <anvil-component type="Label" name="last" prop:role='["smx-last"]'></anvil-component>
+          <p data-t>In a lesson, back says the phrase again and saves it for your parked review, and next goes to the next phrase. You can change that under Before you drive.</p></div></li>
+        <li><div><h2 data-t>Have a plan for no signal</h2>
+          <p data-t>Save tomorrow's lesson on the Offline page. It then plays from the phone: tunnels, the countryside, a car park.</p>
+          <a href="#downloads" class="ui-btn"><i class="ic ic-download"></i><span data-t>Save a lesson</span></a></div></li>
+        <li><div><h2 data-t>No phone sound in the car? Use the MP3 files</h2>
+          <p data-t>Every lesson you own is also a plain MP3. Put the files on a USB stick, or in a music app on your phone that does have CarPlay or Android Auto. You keep the lessons; saving phrases and picking up where you stopped only work here.</p></div></li>
+        <li><div><h2 data-t>Then put the phone away</h2>
+          <p data-t>Set your minutes, press Car mode, and put the phone in its holder or out of reach before you move. The lesson never needs your eyes. You are responsible for driving safely and for the phone rules where you drive.</p></div></li>
+      </ol>
+    </div>
+  </anvil-block>
+</anvil-form>

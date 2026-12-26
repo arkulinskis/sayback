@@ -15,6 +15,10 @@ properties:
   description: Language of the labels (en or es)
   name: lang
   type: string
+- default_value: false
+  description: Passenger mode, a voice says who answers
+  name: passenger
+  type: boolean
 toolbox_item:
   group: Spoken Miles
   title: Lesson road demo
@@ -22,6 +26,7 @@ toolbox_item:
 <div class="rd-host">
   <div anvil:dom-node="mount" class="rd-mount">
     <div class="rd rd-static">
+      <div class="rd-scene"></div>
       <div class="rd-stage"><div class="rd-cue">Your turn: say it out loud</div><div class="rd-line"><span class="rd-text">Good morning.</span></div></div>
       <div class="rd-road"><div class="rd-lane"></div><div class="rd-head"></div></div>
     </div>

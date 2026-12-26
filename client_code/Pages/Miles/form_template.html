@@ -1,0 +1,40 @@
+<anvil-form layout="Spoken_Miles.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap smx-page smx-miles">
+      <a href="#home" class="sb-back"><i class="ic ic-back"></i><span data-t>Library</span></a>
+      <anvil-component type="Label" name="heading" prop:role='["page-title"]' prop:text="Your mile log"></anvil-component>
+      <section class="smx-empty" anvil:name="none_part">
+        <p class="smx-lead" data-t>No minutes yet. Your first lesson starts the log.</p>
+        <a href="#home" class="ui-btn primary"><span data-t>Back to the library</span></a>
+      </section>
+      <div class="smx-two" anvil:name="log_part">
+        <section>
+          <p class="smx-odo"><anvil-component type="Label" name="total" prop:role='["smx-odo-n"]'></anvil-component><span data-t>minutes listened</span></p>
+          <anvil-component type="Label" name="total_dist" prop:role='["smx-odo-d"]'></anvil-component>
+          <anvil-component type="RepeatingPanel" name="lines" prop:item_template="Spoken_Miles.Items.MileRow" prop:role='["smx-rows"]'></anvil-component>
+          <div class="smx-usual">
+            <h2 data-t>Your usual trip</h2>
+            <p data-t>The minutes are counted by the player. The distance is your own estimate: type a trip you often make and we do the sum. Your location is never used.</p>
+            <div class="smx-fields">
+              <label class="ui-field"><span data-t>How far</span><anvil-component type="TextBox" name="dist" prop:type="number" prop:placeholder="18"></anvil-component></label>
+              <label class="ui-field"><span data-t>Unit</span><anvil-component type="DropDown" name="unit"></anvil-component></label>
+              <label class="ui-field"><span data-t>How many minutes</span><anvil-component type="TextBox" name="mins" prop:type="number" prop:placeholder="25"></anvil-component></label>
+              <anvil-component type="Button" name="save_button" prop:text="Work it out" prop:role='["btn","btn-primary"]'></anvil-component>
+            </div>
+            <anvil-component type="Button" name="forget_button" prop:text="Forget my usual trip" prop:role='["btn","btn-ghost","btn-sm"]'></anvil-component>
+          </div>
+        </section>
+        <section class="smx-card-part">
+          <canvas class="smx-card" anvil:dom-node="card" role="img" width="1080" height="1080"></canvas>
+          <div class="smx-fields">
+            <label class="ui-field"><span data-t>Language</span><anvil-component type="DropDown" name="which"></anvil-component></label>
+            <label class="ui-field"><span data-t>A name on it (optional)</span><anvil-component type="TextBox" name="name_box"></anvil-component></label>
+          </div>
+          <anvil-component type="CheckBox" name="with_dist" prop:text="Show the distance" prop:checked="true"></anvil-component>
+          <div class="ui-row"><anvil-component type="Button" name="share_button" prop:text="Share or save the picture" prop:role='["btn","btn-primary","ic-external"]'></anvil-component></div>
+          <p class="fine-print" data-t>The card is drawn on this device. There is no name or place on it unless you type one.</p>
+        </section>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

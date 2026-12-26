@@ -5,9 +5,9 @@ from ._anvil_designer import ProductCardTemplate
 from ... import i18n, router, shop, state
 
 TITLES = {"level": "Level {n} · 30 lessons", "complete": "Complete course · Levels 1 to 5",
-          "upgrade": "Upgrade · Levels 2 to 5", "bundle": "Every language · Spanish, French, Italian"}
+          "upgrade": "Upgrade · Levels 2 to 5", "bundle": "Every language · Spanish, French, Italian", "trip": "Trip pack · 6 short lessons"}
 BUTTONS = {"level": "Get Level {n}", "complete": "Get the complete course", "upgrade": "Get Levels 2 to 5",
-           "bundle": "Get every language"}
+           "bundle": "Get every language", "trip": "Get the trip pack"}
 GIFT_BUTTONS = {"level": "Give Level {n}", "complete": "Give the complete course", "bundle": "Give every language"}
 
 
@@ -29,7 +29,7 @@ class ProductCard(ProductCardTemplate):
                                 i18n.t("the levels you own count toward it") if it.get("credit") else
                                 i18n.t("one time, lifetime access"))
         for k, box in (("level", self.list_level1), ("complete", self.list_complete), ("upgrade", self.list_upgrade),
-                       ("bundle", self.list_bundle)):
+                       ("bundle", self.list_bundle), ("trip", self.list_trip)):
             box.visible = k == kind
         self.buy_button.text = (i18n.t("Unlock Level {n} free") if free else
                                 i18n.t(GIFT_BUTTONS[kind] if it.get("gift") else BUTTONS[kind])).replace("{n}", n)

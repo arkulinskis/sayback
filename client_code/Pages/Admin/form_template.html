@@ -10,6 +10,9 @@
         <a href="#admin/gifts" anvil:name="tab_gifts"><i class="ic ic-heart"></i>Gifts</a>
         <a href="#admin/waitlist" anvil:name="tab_waitlist"><i class="ic ic-mail"></i>Waitlist</a>
         <a href="#admin/shop" anvil:name="tab_shop"><i class="ic ic-sliders"></i>Shop &amp; setup</a>
+        <a href="#admin/trip" anvil:name="tab_trip"><i class="ic ic-map"></i>Trip pack</a>
+        <a href="#admin/teachers" anvil:name="tab_teachers"><i class="ic ic-user"></i>Teachers</a>
+        <a href="#admin/reports" anvil:name="tab_reports"><i class="ic ic-flag"></i>Line reports</a>
         <a href="#admin/feedback" anvil:name="tab_feedback"><i class="ic ic-inbox"></i>Feedback</a>
         <a href="#admin/users" anvil:name="tab_users"><i class="ic ic-users"></i>Users</a>
         <a href="#admin/demo" anvil:name="tab_demo"><i class="ic ic-database"></i>Demo data</a>
@@ -70,6 +73,7 @@
             <label class="ui-field"><span>Each level (1 to 5)</span><anvil-component type="TextBox" name="price_level1" prop:type="number"></anvil-component></label>
             <label class="ui-field"><span>Complete course</span><anvil-component type="TextBox" name="price_complete" prop:type="number"></anvil-component></label>
             <label class="ui-field"><span>Every language (Spanish + French + Italian, complete)</span><anvil-component type="TextBox" name="price_bundle" prop:type="number"></anvil-component></label>
+            <label class="ui-field"><span>Trip pack (one language)</span><anvil-component type="TextBox" name="price_trip" prop:type="number"></anvil-component></label>
             <label class="ui-field"><span>Currency sign</span><anvil-component type="TextBox" name="currency"></anvil-component></label>
             <label class="ui-field"><span>Currency code</span><anvil-component type="TextBox" name="currency_code"></anvil-component></label>
             <label class="ui-field"><span>Guarantee (days)</span><anvil-component type="TextBox" name="guarantee_days" prop:type="number"></anvil-component></label>
@@ -86,7 +90,7 @@
             <li>Paste the link (https://buy.stripe.com/...) in its box and press Save.</li>
           </ol>
           <anvil-component type="RepeatingPanel" name="links_panel" prop:item_template="Spoken_Miles.Items.LinkRow" prop:role='["ad-links"]'></anvil-component>
-          <p class="muted small">Gifts use the same links: the app marks a gift purchase itself, so there's nothing extra to set up in Stripe. 13 links in all; any left empty collect waitlist emails instead.</p>
+          <p class="muted small">Gifts use the same links: the app marks a gift purchase itself, so there's nothing extra to set up in Stripe. 16 links in all (the trip packs count only once switched on); any left empty collect waitlist emails instead.</p>
         </div>
       
         <div class="ui-card ui-stack">
@@ -157,6 +161,36 @@
         <anvil-component type="RepeatingPanel" name="gifts_panel" prop:item_template="Spoken_Miles.Items.GiftAdminRow" prop:role='["ad-list"]'></anvil-component>
       </div>
     
+      <div anvil:name="trip_part">
+        <p class="smx-lead">Six short travel lessons per language, sold separately. A language goes on sale only when its lessons are imported, its audio plays, and you switch it on here.</p>
+        <ol class="ad-steps">
+          <li>Upload the audio: <code>python trip-pack/build.py upload "r2://..."</code> in the sayback folder (same private bucket as the lessons).</li>
+          <li>Import <code>sayback/trip-pack/trip-pack.json</code>. It holds the paid phrases, so it lives in the database and never on GitHub.</li>
+          <li>Play lesson 1 of each language, then switch it on.</li>
+        </ol>
+        <anvil-component type="FileLoader" name="trip_file" prop:text="Import trip-pack.json" prop:file_types=".json" prop:role='["btn"]'></anvil-component>
+        <anvil-component type="RepeatingPanel" name="trip_panel" prop:item_template="Spoken_Miles.Items.TripAdminRow" prop:role='["smx-rows"]'></anvil-component>
+      </div>
+
+      <div anvil:name="teachers_part">
+        <p class="smx-lead">Name a teacher only after they have read or heard every line of that level. Until someone is listed here, the site says nothing about teachers.</p>
+        <div class="smx-fields">
+          <label class="ui-field"><span>Course</span><anvil-component type="DropDown" name="te_course"></anvil-component></label>
+          <label class="ui-field"><span>Level</span><anvil-component type="DropDown" name="te_level"></anvil-component></label>
+          <label class="ui-field"><span>Name, as they want it shown</span><anvil-component type="TextBox" name="te_name"></anvil-component></label>
+          <label class="ui-field"><span>About (optional), e.g. teaches in Lyon</span><anvil-component type="TextBox" name="te_about"></anvil-component></label>
+          <label class="ui-field"><span>Finished checking on</span><input type="date" class="smx-input" anvil:dom-node="te_date"></label>
+        </div>
+        <anvil-component type="CheckBox" name="te_agreed" prop:text="They checked every line of this level and agreed to be named"></anvil-component>
+        <div class="ui-row"><anvil-component type="Button" name="te_add" prop:text="Add" prop:role='["btn","btn-primary","ic-plus"]'></anvil-component></div>
+        <anvil-component type="RepeatingPanel" name="te_panel" prop:item_template="Spoken_Miles.Items.TeacherRow" prop:role='["smx-rows"]'></anvil-component>
+      </div>
+
+      <div anvil:name="reports_part">
+        <anvil-component type="Label" name="reports_line" prop:role='["fine-print"]'></anvil-component>
+        <anvil-component type="RepeatingPanel" name="reports_panel" prop:item_template="Spoken_Miles.Items.ReportAdminRow" prop:role='["smx-rows"]'></anvil-component>
+      </div>
+
       <div anvil:name="feedback_part">
         <div class="ui-row ad-filter">
           <div class="ui-seg">

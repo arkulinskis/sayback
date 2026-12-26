@@ -4,7 +4,7 @@ import anvil.server
 from anvil.js import window
 
 from ._anvil_designer import ThanksTemplate
-from ... import i18n, router, shop, state
+from ... import courses, i18n, router, shop, state
 
 TRIES, EVERY = 36, 2500     # ~90 seconds of checking
 
@@ -68,6 +68,8 @@ class Thanks(ThanksTemplate):
         self.text.text = (i18n.t("Every level is unlocked. Your next lesson is waiting in the library.") if upgrade else
                           i18n.t("All 30 lessons of Level 1 are yours. Tomorrow's drive is lesson 2.") if level == "1" else
                           i18n.t("All 30 lessons of Level {n} are yours. Your next lesson is waiting in the library.").replace("{n}", level))
+        if self.product.endswith("trip"):
+            self.text.text = i18n.t("Your six trip lessons are ready.")
         self.start_button.text = i18n.t("Play my next lesson")
         self.start_button.visible = True
         state.set_attr(self.lib_link, "href", router.href("home", self.course))
@@ -76,6 +78,9 @@ class Thanks(ThanksTemplate):
     def start_button_click(self, **event_args):
         if self.gift and self.gift_code:
             router.go("gift", "card", self.gift_code)
+            return
+        if self.product.endswith("trip"):
+            router.go("trip", str(courses.COURSES[self.course]["slug"]))
             return
         router.go("home", self.course)
 

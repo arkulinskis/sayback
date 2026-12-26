@@ -1,0 +1,21 @@
+<anvil-form layout="Spoken_Miles.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap smx-page smx-together">
+      <a href="#home" class="sb-back"><i class="ic ic-back"></i><span data-t>Library</span></a>
+      <div class="smx-two smx-together-top">
+        <div>
+          <anvil-component type="Label" name="heading" prop:role='["page-title"]' prop:text="Two people, one lesson"></anvil-component>
+          <p class="smx-lead" data-t>A voice says who answers. The driver takes one phrase, the passenger the next, and new phrases you say together. Nobody touches the phone.</p>
+          <ol class="smx-who">
+            <li><b data-t>Driver.</b> <span data-t>The voice asks for a phrase you've met before. The driver says it.</span></li>
+            <li><b data-t>Passenger.</b> <span data-t>The next one is for the passenger. The driver keeps listening, and that counts as practice too.</span></li>
+            <li><b data-t>Together.</b> <span data-t>A new phrase: you both repeat it out loud.</span></li>
+          </ol>
+          <div class="ui-row"><anvil-component type="Button" name="start_button" prop:text="Switch it on for my lessons" prop:role='["btn","btn-primary","btn-lg","ic-users"]'></anvil-component></div>
+          <p class="fine-print" data-t>Turn it off again under Before you drive. The driver is responsible for driving safely, so the driver may always stay silent.</p>
+        </div>
+        <div class="sb-windshield"><anvil-component type="Spoken_Miles.Components.RoadDemo" name="road" prop:course="en-es" prop:lang="en" prop:passenger="true"></anvil-component></div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>
