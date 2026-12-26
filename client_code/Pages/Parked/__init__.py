@@ -17,7 +17,7 @@ class Parked(ParkedTemplate):
         self.items: list = []
         self.i = 0
         state.heading(self.heading, 1)
-        self.review_part.visible = self.empty_part.visible = self.report_part.visible = self.done_part.visible = False
+        self.review_part.visible = self.empty_part.visible = self.report_part.visible = self.done_part.visible = self.reports_part.visible = False
         i18n.texts(self, "heading", "parked_button", "no_audio", "known_button", "keep_button", "again_button", "wrong_button", "report_send", "more_button")
         self.report_box.placeholder = i18n.t("The ending is cut off")
         n = (state.call_quiet("marks_count") or {}).get("count") or 0
@@ -43,7 +43,7 @@ class Parked(ParkedTemplate):
         self.review_part.visible = bool(self.items)
         if not self.items:
             return
-        mins = max(1, int(round(r["seconds"] / 60.0)))
+        mins = max(2, int(round(r["seconds"] / 60.0)))
         self.sum_line.text = i18n.t("{n} phrases, about {m} minutes").replace("{n}", str(len(self.items))).replace("{m}", str(mins))
         if r["more"]:
             self.sum_line.text += ". " + i18n.t("{n} more wait for next time.").replace("{n}", str(r["more"]))
@@ -52,7 +52,7 @@ class Parked(ParkedTemplate):
         self._eng = window.SB.clips(self.dom_nodes["stage"], {
             "items": self.items, "labels": {"play": i18n.t("Play"), "pause": i18n.t("Pause"), "listen": i18n.t("Listen"), "turn": i18n.t("Your turn: say it out loud"),
                                              "answer": i18n.t("The answer"), "failed": i18n.t("This phrase's audio didn't load.")},
-            "onShow": anvil.js.report_exceptions(self._show), "onEnd": anvil.js.report_exceptions(self._end)})
+            "onShow": anvil.js.report_exceptions(self._show)})
 
     def _show(self, i):
         self.i = int(i)
@@ -74,6 +74,7 @@ class Parked(ParkedTemplate):
             self._eng.pause()
 
     def _end(self):
+        self.review_part.visible = False
         self.done_part.visible = True
 
     def _next(self):

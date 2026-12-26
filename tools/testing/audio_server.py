@@ -10,7 +10,8 @@ import pathlib
 import re
 import sys
 
-AUDIO = pathlib.Path(__file__).resolve().parents[3] / "sayback-audio"
+AUDIO = next((p / "sayback-audio" for p in pathlib.Path(__file__).resolve().parents if (p / "sayback-audio").exists()),
+             pathlib.Path(__file__).resolve().parents[3] / "sayback-audio")
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -19,6 +20,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def _file(self):
         m = re.fullmatch(r"/(en-es|es-en|en-fr|en-it)/L([1-5])/(L[1-5]-\d\d)\.(mp3|txt)", self.path.split("?")[0])
+        trip = re.fullmatch(r"/(trip/(?:en-es|en-fr|en-it)/T-0[1-6]\.(mp3|txt))", self.path.split("?")[0])   # the trip packs
+        if trip:
+            f = AUDIO / trip.group(1)
+            return (f if f.exists() else None), "audio/mpeg" if trip.group(2) == "mp3" else "text/plain; charset=utf-8"
         if not m:
             return None, None
         course, level, code, ext = m.groups()

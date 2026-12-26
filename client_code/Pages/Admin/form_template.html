@@ -168,7 +168,7 @@
           <li>Import <code>sayback/trip-pack/trip-pack.json</code>. It holds the paid phrases, so it lives in the database and never on GitHub.</li>
           <li>Play lesson 1 of each language, then switch it on.</li>
         </ol>
-        <anvil-component type="FileLoader" name="trip_file" prop:text="Import trip-pack.json" prop:file_types=".json" prop:role='["btn"]'></anvil-component>
+        <anvil-component type="FileLoader" name="trip_file" prop:text="Import trip-pack.json" prop:file_types=".json"></anvil-component>
         <anvil-component type="RepeatingPanel" name="trip_panel" prop:item_template="Spoken_Miles.Items.TripAdminRow" prop:role='["smx-rows"]'></anvil-component>
       </div>
 

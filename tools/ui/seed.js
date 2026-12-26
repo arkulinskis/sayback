@@ -22,6 +22,13 @@
     const tick = $('.au-card input[type=checkbox]'); if (tick && !tick.checked) tick.click();
     $$('.anvil-role-btn-block button').find((b) => /Create account/.test(b.textContent)).click();
     await until(() => location.hash === '#home' && window.UI_READY, 'home', 60000);
+    // three phrases saved on the road (the lesson page sends them), for the parked review
+    localStorage.setItem('sb.marks', JSON.stringify([{ course: 'en-es', code: 'L1-01', t: 70, kind: 'saved' }, { course: 'en-es', code: 'L1-01', t: 300, kind: 'again' }, { course: 'en-es', code: 'L1-01', t: 620, kind: 'saved' }]));
+    window.UI_READY = false; location.hash = '#lesson/en-es/L1-01';
+    await until(() => window.UI_READY && $('.sb-lesson, .anvil-role-sb-pairs'), 'lesson', 60000);
+    await sleep(1500);
+    window.UI_READY = false; location.hash = '#home';
+    await until(() => window.UI_READY, 'home again', 60000);
     window.SEED = { home: '#home' };
     return window.SEED;
   } catch (e) {

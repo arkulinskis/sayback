@@ -169,7 +169,7 @@
       return lo ? line[lo - 1] : null;
     }
     function chapter(t) {
-      if (holding) return L.turn;
+      if (holding) return holdTimer ? L.turn : L.intro;
       if (has) {
         var p = phraseAt(t);
         if (p && t < p.end + 1.2) {

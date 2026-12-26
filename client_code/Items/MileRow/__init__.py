@@ -12,7 +12,7 @@ class MileRow(MileRowTemplate):
         it = self.item
         name = str(courses.TARGET_NAMES[i18n.lang()][it["target"]])
         self.lang.text = name[:1].upper() + name[1:]
-        self.minutes.text = i18n.t("{n} minutes").replace("{n}", "{:,}".format(it["minutes"]))
+        self.minutes.text = i18n.minutes(it["minutes"])
         self.dist.text = it["dist"]
         self.dist.visible = bool(it["dist"])
         self.fill.style["transform"] = "scaleX(%.3f)" % max(0.02, it["share"])

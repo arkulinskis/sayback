@@ -828,13 +828,13 @@ native_deps:
     <!-- Prepsto feedback panel: every "Submit feedback" link and button opens it (it is the only feedback channel). No floating button, no cookies, nothing loads until it is opened. Codes: APP_MAKER/prepsto-links.json -->
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="__PREPSTO_CODE__" data-button="false" data-label="Submit feedback" async></script>
     <link rel="stylesheet" href="_/theme/icons.css?v=96efb59126">
-    <link rel="stylesheet" href="_/theme/app.css?v=214803d0c8">
-    <script src="_/theme/sb-i18n.js?v=ae422d380f"></script>
+    <link rel="stylesheet" href="_/theme/app.css?v=4d564405ef">
+    <script src="_/theme/sb-i18n.js?v=f28059b588"></script>
     <script src="_/theme/sb-hero-data.js?v=059e1bf756"></script>
     <script src="_/theme/sb-road-3d.js?v=a1a766e519"></script>
-    <script src="_/theme/sb-parked.js?v=4a5f330b0e"></script>
+    <script src="_/theme/sb-parked.js?v=e9c74f7a95"></script>
     <script src="_/theme/sb-road.js?v=b57eec1003"></script>
-    <script src="_/theme/sb-player.js?v=2a2d55b792"></script>
+    <script src="_/theme/sb-player.js?v=9419b5454f"></script>
     <script src="_/theme/sb-offline.js?v=e3cf01b8cd"></script>
     <script src="_/theme/app-kit.js?v=2889594429"></script>
 package_name: Spoken_Miles

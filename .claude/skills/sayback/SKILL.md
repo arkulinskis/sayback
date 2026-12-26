@@ -127,6 +127,17 @@ tools/                     check.py, assets.py, build_icons.py, make_icons.py, u
   (rendered, desktop + phone, inside ui_test.py; add new pages to its PUBLIC/MEMBER). Deliberate exceptions:
   `design-ok: <rule>` comment on the line.
 
+- **Player and timelines (2026-12-26)**: `sb-player.js` takes `line` (10 base-36 characters per phrase, see
+  `server_code/Timeline.py`). After re-rendering lesson audio run `python tools/make_timelines.py`, or Again / Next / trip
+  stops land in the wrong place. Without `line` the old code path runs (old offline packs): keep both.
+- **In the car**: car mode has play, Again, Next, Save, Exit and nothing else. No reading, no choices, no games there.
+  Anything that asks for reading goes behind "I'm parked" (`#parked`).
+- **Paid text never goes in this public repo**: trip pack phrases live in the table `pack_lessons` (Admin > Trip pack imports
+  `Documents/CLAUDE/sayback/trip-pack/trip-pack.json`); Québec scripts in `Documents/CLAUDE/sayback/quebec/`.
+- **Teachers**: `Teachers.shown` is empty until an admin lists a real person. Never write copy that hints at a review.
+- **Text in `prop:text`** is not translated by itself: list the names in `i18n.texts(self, ...)`, then run
+  `python tools/i18n_keys.py` (0 missing) and `python tools/i18n_es.py`.
+
 ## Recipes
 
 - **New table or column:** `db_schema` in anvil.yaml (same shape as the existing tables, `client: none`), then add it

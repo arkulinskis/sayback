@@ -60,12 +60,31 @@ Gifts with a printable card. Built on [Anvil](https://anvil.works) as native Anv
 - `#lesson/<course>/<code>[/play|/car]`: the player (±10 s, chapter marks, speed, lock-screen/car controls, car mode,
   trip length, thinking time, never-lose-your-place), phrase sheet with quiz mode, culture moment, MP3 + transcript.
   A lesson saved on the phone plays from there (blob URL, no data); with no connection it opens from what was saved.
-- **Background play:** HTML audio + Media Session keep playing with the screen locked; the extra thinking-time hold is
-  skipped while the page is hidden (phones won't restart audio from a timer), the recorded pause still plays.
+- **Background play:** HTML audio + Media Session keep playing with the screen locked, extra thinking time included.
+  Lessons saved on a phone before 2026-12-26 have no timeline: they keep the old behaviour (pep-talk stops, extra time
+  only with the screen on) until they are saved again.
 - `#downloads[/course]` (menu: Offline): space used/free, "Save every lesson I own", per level six packs of 5 (tap to save,
   tap a saved one to remove), Save level / Remove / MP3 files, saved lessons with Play, "Put it on your home screen"
   (install prompt, iPhone steps). Engine `theme/assets/sb-offline.js` (Cache Storage). When the app opens offline,
   start-up uses the last account and the Library sends people here.
+
+**For the drive (2026-12-26)**
+- **Any trip length** ("I have 22 minutes": numbers, or spoken where the browser understands speech on the device): stops
+  between two phrases or at a near pep talk; minutes left when a lesson ends start the next one.
+- **Lesson timelines** (`server_code/timeline_<course>.py`, made by `tools/make_timelines.py` from the course's own build
+  data): the start, answer and silence of every phrase, no text. They drive the player: Again / Next / Save this phrase,
+  -2 to +6 s to answer *inside* the recorded silence (works with the screen off), the car's next/back buttons by phrase.
+- `#parked`: saved and repeated phrases, cut from the real lesson audio; opens after "I'm parked". Report a line there.
+- `#miles`: minutes per language, distance only from the usual trip the person types, a card drawn in the browser.
+- `#together` + passenger mode: a voice says driver / passenger / together. `#car`: one page to set up in your car, with a
+  test of the car's buttons. No CarPlay or Android Auto app: never claim it.
+- `#trip/<spanish|french|italian>`: the trip pack (codes `estrip`, `frtrip`, `ittrip`, $9). Its lessons are imported from
+  a private file in Admin > Trip pack and go on sale per language when complete, audible and switched on.
+- `#quebec`: asks who wants a Québec French course (waitlist interest `en-qc`). Nothing for sale.
+- Gifts can open on a chosen day and carry a voice message (up to 60 s, deleted 90 days after the opening day).
+- A teacher's name shows on a level only when Admin > Teachers has a person who checked every line and agreed to be named.
+- 3D road (`theme/assets/sb-road-3d.js`): the free sample on the sales pages, the learner's own road in the library.
+- Tables added: `marks`, `drive_prefs`, `gift_extras`, `pack_lessons`, `teachers`.
 
 **Admin** (`#admin/...`, English): Overview (revenue, setup checklist), Sales, **Customers** (every account: what they own,
 how, spent, gifts, minutes, ad source; CSV), **Ads** (sign-ups/buyers/conversion/revenue per source·campaign·page, and an

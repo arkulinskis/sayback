@@ -1,4 +1,5 @@
 from anvil import *
+import anvil.js
 import anvil.media
 from anvil.js import window
 
@@ -44,11 +45,17 @@ class Admin(AdminTemplate):
         for name in TABS:
             parts[name].visible = name == self.tab
             tabs[name].classes["on"] = name == self.tab
+        self._tab_el = tabs[self.tab]
         self.feedback_panel.add_event_handler("x-changed", self._feedback_changed)
         self.wait_panel.add_event_handler("x-changed", self._waitlist_changed)
         for panel, again in ((self.trip_panel, self._trip), (self.te_panel, self._teachers), (self.reports_panel, self._reports)):
             panel.add_event_handler("x-changed", lambda again=again, **e: again())
         getattr(self, "_" + self.tab)()
+
+    @handle("", "show")
+    def form_show(self, **event_args):
+        """The tabs scroll sideways: bring the open one into view."""
+        anvil.js.get_dom_node(self._tab_el).scrollIntoView({"inline": "center", "block": "nearest"})
 
     # ---- overview
     def _overview(self):

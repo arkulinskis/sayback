@@ -27,6 +27,10 @@ def t(text):
     return window.SB.t(text)
 
 
+def minutes(n, shown=None):
+    return t("1 minute") if n == 1 else t("{n} minutes").replace("{n}", shown or "{:,}".format(n))
+
+
 def texts(form, *names):
     """Labels, Buttons and CheckBoxes whose English sits in the template as prop:text: translate them in place."""
     for n in names:

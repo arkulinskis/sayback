@@ -1,6 +1,6 @@
 /* Spoken Miles, everything for when the car is parked. Each piece is wrapped by one page:
-     SB.clips(el, {items, labels, onShow(i), onEnd()})   Pages/Parked: plays short cuts of the real lesson audio one after
-         another. item = {url, from, turn, reveal, to, prompt, answer, lang}: prompt, silence to say it, answer.
+     SB.clips(el, {items, labels, onShow(i)})   Pages/Parked: plays short cuts of the real lesson audio and stays on
+         each answer until go(i) is called. item = {url, from, turn, reveal, to, prompt, answer, lang}: prompt, silence to say it, answer.
          -> {play, pause, go(i), state, destroy}
      SB.minutes.can() -> Promise bool, SB.minutes.listen(lang) -> Promise number or 0     Components/TripSetup: "I have 22
          minutes", spoken. Only where the browser can prove it understands speech ON THE DEVICE; otherwise can() is false.
@@ -50,10 +50,7 @@
       if (want) start();
     }
     function start() { var p = a.play(); if (p && p.catch) p.catch(function () { paint(); }); }
-    function next() {
-      if (i + 1 < items.length) load(i + 1, true);
-      else { a.pause(); want = false; paint(); if (o.onEnd) o.onEnd(); }
-    }
+    function next() { a.pause(); want = false; paint(); }     // stays on the answer until the person decides (go)
     function tick() {
       if (dead) return;
       var it = items[i];

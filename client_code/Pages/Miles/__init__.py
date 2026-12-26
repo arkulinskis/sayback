@@ -47,6 +47,7 @@ class Miles(MilesTemplate):
         self.none_part.visible = not self.rows
         self.log_part.visible = bool(self.rows)
         self.total.text = big(total)
+        self.total_word.text = i18n.t("minute listened") if total == 1 else i18n.t("minutes listened")
         self.total_dist.text = self._dist_text(total)
         self.total_dist.visible = bool(self.trip)
         self.forget_button.visible = bool(self.trip)
@@ -72,7 +73,7 @@ class Miles(MilesTemplate):
                i18n.t("of speaking new languages out loud, on the road"))
         dist = self._dist_text(minutes) if self.trip and self.with_dist.checked else ""
         name = (self.name_box.text or "").strip()[:40]
-        title = i18n.t("{n} minutes").replace("{n}", big(minutes))
+        title = i18n.minutes(minutes, big(minutes))
         window.SB.mileCard(self.dom_nodes["card"], {"title": title, "sub": sub, "distance": dist, "name": name, "foot": "spokenmiles.com"})
         self.words = ". ".join([x for x in (name, title + " " + sub, dist) if x])
         self.dom_nodes["card"].setAttribute("aria-label", self.words)

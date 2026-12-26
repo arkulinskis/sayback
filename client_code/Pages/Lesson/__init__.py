@@ -142,9 +142,9 @@ class Lesson(LessonTemplate):
             prefs.CARRY["minutes"] = 0.0
             self._resume_note(start, d["marks"])
             self.setup.show(old=not d.get("line"))
-            self._send_marks()
             self._vis = anvil.js.report_exceptions(self._on_visible)
             window.document.addEventListener("visibilitychange", self._vis)
+        self._send_marks()
         self._done_button(d["done"])
         target = courses.COURSES.get(d["course"], courses.COURSES["en-es"])["target"]
         self.lang_target = target
