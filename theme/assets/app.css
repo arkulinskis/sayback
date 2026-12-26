@@ -1585,5 +1585,9 @@ body, .ui { font-family: var(--font-body); }
 .sb-chips .sb-chip { align-items: center; min-height: 0; padding: 10px 14px; line-height: 1.3; }
 .sb-chips .sb-chip .ic { margin-top: 0; }
 .smx-choose .sb-credit { text-align: left; margin-left: 0; margin-right: 0; padding-top: 14px; }
-.anvil-role-smt-speed, .anvil-role-smt-speed * { text-align: center; }
+.anvil-role-smt-speed { display: flex; justify-content: center; }
 .smx-review-side .anvil-role-btn-ghost > button { text-align: left; padding-left: 0; }
+.ui-dark .anvil-role-sb-plan-tag { color: var(--c-ink); }
+.ytp .ytp-yt { display: inline-flex; align-items: center; min-height: 28px; }
+html:not(.ui-dark) .sb-landing .sb-item-a span { color: color-mix(in srgb, var(--c-brand) 86%, #000); }
+.ui-dark .sb-landing .sb-item-a span { color: color-mix(in srgb, var(--c-brand) 78%, #fff); }

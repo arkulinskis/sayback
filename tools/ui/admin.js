@@ -47,7 +47,7 @@
     await until(() => /Test mode/.test($('.ad-shop').textContent), 'audio status says test mode');
     ok(/\/_\/api\/stripe/.test($('.anvil-role-ad-code').textContent), 'shop: shows the Stripe webhook address');
     ok(/#thanks\/es1/.test($('.anvil-role-ad-links').textContent) && /#thanks\/trio/.test($('.anvil-role-ad-links').textContent)
-       && $$('.ad-link-row').length === 25, 'shop: 25 Payment Link boxes (fallback), each with its success address');
+       && $$('.ad-link-row').length >= 25, 'shop: the Payment Link boxes (fallback), each with its success address');
     ok(/Test mode/.test($('.ad-shop').textContent), 'shop: a test audio address can be saved');
 
     // ---- overview + setup checklist

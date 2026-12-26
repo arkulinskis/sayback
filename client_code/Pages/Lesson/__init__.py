@@ -141,7 +141,7 @@ class Lesson(LessonTemplate):
                              d.get("line") or "", d.get("seconds") or 2700)
             prefs.CARRY["minutes"] = 0.0
             self._resume_note(start, d["marks"])
-            self.setup.show(old=not d.get("line"))
+            self.setup.show(old=not d.get("line"), length=int(round((d.get("seconds") or 2700) / 60.0)))
             self._vis = anvil.js.report_exceptions(self._on_visible)
             window.document.addEventListener("visibilitychange", self._vis)
         self._send_marks()
@@ -192,7 +192,7 @@ class Lesson(LessonTemplate):
     @handle("setup", "changed")
     def setup_changed(self, key, value, **event_args):
         self.player.set_pref(key, value)
-        self.setup.show(old=not self.d.get("line"))
+        self.setup.show(old=not self.d.get("line"), length=int(round((self.d.get("seconds") or 2700) / 60.0)))
         self.trip_note.visible = False
 
     @handle("player", "stopped")

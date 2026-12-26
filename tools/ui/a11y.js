@@ -9,8 +9,8 @@
    Resolves to {ok, log}. Keep log lines ASCII (the Windows console). */
 (async function () {
   /*AXE*/
-  const PUBLIC = ['#landing', '#learn/french', '#learn/italian', '#gift', '#redeem', '#es', '#auth', '#auth/signup', '#buy/en-es'];
-  const MEMBER = ['#home', '#downloads', '#gift/en-it', '#home/en-fr', '#home/en-es/2', '#lesson/en-es/L1-01', '#lesson/en-es/L1-02', '#buy/es-en', '#thanks/es1', '#profile'];
+  const PUBLIC = ['#landing', '#learn/french', '#learn/italian', '#gift', '#redeem', '#es', '#auth', '#auth/signup', '#buy/en-es', '#car', '#together', '#trip/spanish', '#quebec'];
+  const MEMBER = ['#home', '#downloads', '#gift/en-it', '#home/en-fr', '#home/en-es/2', '#lesson/en-es/L1-01', '#lesson/en-es/L1-02', '#buy/es-en', '#thanks/es1', '#profile', '#parked', '#miles'];
   const log = [], bad = [];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   async function until(fn, what, ms) {
@@ -34,6 +34,8 @@
   }
   if (!window.axe) { const s = document.createElement('script'); s.textContent = window.__AXE_SRC; document.head.appendChild(s); }
 
+  // no colour transitions while scanning: next to the 3D road they run late on a machine without a graphics card
+  document.head.insertAdjacentHTML('beforeend', '<style>*, *::before, *::after { transition: none !important; }</style>');
   async function scan(hash, ready) {
     await page(hash, ready);
     for (const theme of ['light', 'dark']) { window.UI.setTheme(theme); await sleep(900); /* let colour transitions and toasts settle */ await axeRun(hash + ' ' + theme); }

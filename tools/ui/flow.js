@@ -43,7 +43,7 @@
     $('[data-speak="es"]').click(); await sleep(150);
     ok($$('.sb-lang-card').filter((a) => a.offsetParent).map((a) => a.getAttribute('href')).join() === '#es', 'chooser: Español -> English course');
     $('[data-speak="en"]').click(); await sleep(150);
-    ok($('.sb-compare') && /Duolingo/.test($('#faq').textContent) && $('a[href="#gift"]'), 'chooser: speaking vs tapping, Duolingo FAQ, gift band');
+    ok($('.smx-facts') && $('.rd-scene') && /Duolingo/.test($('#faq').textContent) && $('a[href="#gift"]'), 'chooser: the road, the numbers, Duolingo FAQ, gift band');
     // ---- an ad page: French
     await page('#learn/french', () => $('.lp-hero h1') && /French/.test($('.lp-hero h1').textContent), 'French page');
     ok(/Où est la gare/.test($('.sb-item-a').textContent) && $('.sb-item-a [lang="fr"], .sb-item-a[lang="fr"]'), 'French page: the sample answer is French');
@@ -92,8 +92,8 @@
     ok(true, 'waitlist: one tap, then "You\'re on the list"');
 
     // ---- library: lesson 1 is free and waiting
-    await page('#home', () => $('.sb-next') && $$('.sb-tile').length === 30, 'library');
-    ok(/Hello and first words/.test($('.anvil-role-sb-next-title').textContent), 'library: up next is lesson 1');
+    await page('#home', () => $('.smx-next') && $$('.sb-tile').length === 30, 'library');
+    ok(/Hello and first words/.test($('.smx-next-title, .anvil-role-smx-next-title').textContent), 'library: up next is lesson 1');
     ok($$('.sb-tile.st-locked').length === 29 && $('.sb-tile.st-open'), 'library: lesson 1 open, the other 29 locked');
     ok($$('.sb-day-bar').length === 14, 'library: 14-day chart');
     ok($('.sb-lib-offer .sb-plan'), 'library: offers for the locked lessons');
@@ -120,8 +120,8 @@
     ok(/Give the complete course/.test($('.sb-gift').textContent) && /Give every language/.test($('.sb-gift').textContent), 'gift: Give buttons');
     await page('#redeem/NOPENOPENOPE', () => $('.sb-redeem .anvil-role-msg-note'), 'redeem page');
     ok(/can't find/.test($('.sb-redeem').textContent), 'redeem: unknown code explained');
-    await page('#home', () => $('.sb-next') && $$('.sb-tile').length === 30, 'library again');
-    await click('.sb-next .anvil-role-btn-primary button');
+    await page('#home', () => $('.smx-next') && $$('.sb-tile').length === 30, 'library again');
+    await click('.smx-next .anvil-role-btn-primary button');
     await until(() => /^#lesson\/en-es\/L1-01\/play/.test(location.hash) && window.UI_READY && window.SB._player, 'lesson page');
     const P = window.SB._player;
     await until(() => P.state().playing && P.state().position > 1, 'Play lesson starts the audio', 30000);

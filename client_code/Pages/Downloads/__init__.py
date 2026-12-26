@@ -18,6 +18,7 @@ class Downloads(DownloadsTemplate):
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         state.heading(self.heading, 1)
+        i18n.texts(self, "heading", "save_all_button", "cancel_button", "install_button")
         self.queue, self.total_done, self.saved_codes = [], 0, {}
         self.progress_part.visible = False
         self.d = None

@@ -38,11 +38,11 @@ class TripSetup(TripSetupTemplate):
             except Exception:
                 self.mic.visible = False
 
-    def show(self, old=False):
+    def show(self, old=False, length=45):
         """old = a lesson saved on this phone before phrase timings existed: it can only stop at a pep talk."""
         trip, think, speed = prefs.trip(), prefs.think(), prefs.speed()
         self.dom_nodes["minutes"].value = str(trip) if trip else ""
-        self.dom_nodes["minutes"].placeholder = "45"
+        self.dom_nodes["minutes"].placeholder = str(length)
         for v, el in ((15, self.t_15), (30, self.t_30), (0, self.t_0)):
             self._on(el, v == trip)
         for v, el in ((-2, self.k_less), (0, self.k_0), (2, self.k_2), (4, self.k_4), (6, self.k_6)):

@@ -23,6 +23,7 @@ ES = {
     "You're on the list": "Ya estás en la lista",
     "We'll write once, the day it opens. Until then, lesson 1 is waiting in your library.":
         "Te escribiremos una vez, el día que abra. Mientras tanto, la lección 1 te espera en tu biblioteca.",
+    "Offline and downloads": "Sin conexión y descargas", "Save every lesson I own": "Guardar todas mis lecciones", "Stop saving": "Dejar de guardar", "Install Spoken Miles": "Instalar Spoken Miles",
     "Not now": "Ahora no", "Tell me when it opens": "Avísame cuando abra", "Great": "Perfecto",
     # tiles, levels, phrases
     "Done": "Hecha", "{pct}% heard": "{pct}% escuchada", "Locked": "Bloqueada", "Free": "Gratis", "Ready": "Lista",
