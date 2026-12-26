@@ -1591,3 +1591,9 @@ body, .ui { font-family: var(--font-body); }
 .ytp .ytp-yt { display: inline-flex; align-items: center; min-height: 28px; }
 html:not(.ui-dark) .sb-landing .sb-item-a span { color: color-mix(in srgb, var(--c-brand) 86%, #000); }
 .ui-dark .sb-landing .sb-item-a span { color: color-mix(in srgb, var(--c-brand) 78%, #fff); }
+@media (max-width: 480px) {
+  .ui-header-right .ui-row .ui-btn { padding: 6px 9px; font-size: .78rem; line-height: 1.1; white-space: normal; text-align: center; }
+  .ui-header-right .ui-row .ui-btn.primary { max-width: 84px; }
+  .ui-header-right .ui-row .ui-btn.ghost { padding: 6px 4px; max-width: 70px; }
+  .lp-hero .ui-btn.lg { max-width: 100%; padding-left: 18px; padding-right: 18px; letter-spacing: .02em; }
+}
